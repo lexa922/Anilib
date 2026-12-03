@@ -1,9 +1,12 @@
-import { useDashboardStore, selectIsFavorite } from '../../store/index.js';
+import {
+    useFavoritesStore,
+    selectIsFavorite,
+    toggleFavorite
+} from '../../store/index.js';
 import './FavoriteButton.css';
 
 export function FavoriteButton({ anime, variant = 'icon', className = '' }) {
-    const isFavorite = useDashboardStore(selectIsFavorite(anime?.id));
-    const toggleFavorite = useDashboardStore((state) => state.toggleFavorite);
+    const isFavorite = useFavoritesStore(selectIsFavorite(anime?.id));
 
     if (!anime?.id) {
         return null;

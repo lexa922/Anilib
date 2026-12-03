@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
-import { useDashboardStore, selectUserRating } from '../store/index.js';
+import { useRatingsStore, selectUserRating } from '../store/index.js';
 import { ANIME_STATUS_LABELS } from '../constants/filterConstants.js';
 import FavoriteButton from './common/FavoriteButton.jsx';
 import "./AnimeCard.css";
 
 function AnimeCard({ anime }) {
-    const userRating = useDashboardStore(selectUserRating(anime.id));
+    const userRating = useRatingsStore(selectUserRating(anime.id));
     const posterUrl = anime.poster || anime.images?.jpg?.image_url;
 
     const statusText = ANIME_STATUS_LABELS[(anime.status || '').toLowerCase()] || anime.status;

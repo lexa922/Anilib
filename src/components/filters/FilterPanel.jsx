@@ -2,20 +2,23 @@ import './FilterPanel.css';
 import { useMemo } from 'react';
 import { STATUS_OPTIONS, validateYears } from '../../constants/filterConstants.js';
 import {
-    useDashboardStore,
-    selectHasActiveFilters
+    useCatalogStore,
+    selectCatalogStatus,
+    selectCatalogGenres,
+    selectCatalogYearFrom,
+    selectCatalogYearTo,
+    selectHasActiveCatalogFilters,
+    setCatalogFilter,
+    toggleCatalogGenre,
+    resetCatalogFilters
 } from '../../store/index.js';
 
 export function FilterPanel({ categories = [], disabled = false }) {
-    const status = useDashboardStore((state) => state.filters.status);
-    const genres = useDashboardStore((state) => state.filters.genres);
-    const yearFrom = useDashboardStore((state) => state.filters.yearFrom);
-    const yearTo = useDashboardStore((state) => state.filters.yearTo);
-    const hasActiveFilters = useDashboardStore(selectHasActiveFilters);
-
-    const setFilter = useDashboardStore((state) => state.setFilter);
-    const toggleGenre = useDashboardStore((state) => state.toggleGenre);
-    const resetFilters = useDashboardStore((state) => state.resetFilters);
+    const status = useCatalogStore(selectCatalogStatus);
+    const genres = useCatalogStore(selectCatalogGenres);
+    const yearFrom = useCatalogStore(selectCatalogYearFrom);
+    const yearTo = useCatalogStore(selectCatalogYearTo);
+    const hasActiveFilters = useCatalogStore(selectHasActiveCatalogFilters);
 
     const yearError = useMemo(() => validateYears(yearFrom, yearTo), [yearFrom, yearTo]);
 
@@ -44,7 +47,7 @@ export function FilterPanel({ categories = [], disabled = false }) {
                         <button
                             type="button"
                             className="Filter-quick-reset"
-                            onClick={resetFilters}
+                            onClick={resetCatalogFilters}
                             disabled={disabled}
                             title="Скинути до початкових значень"
                         >
@@ -61,7 +64,7 @@ export function FilterPanel({ categories = [], disabled = false }) {
                         id="filter-status-select"
                         className="Filter-select-control"
                         value={status}
-                        onChange={(e) => setFilter('status', e.target.value)}
+                        onChange={(e) => setCatalogFilter('status', e.target.value)}
                         disabled={disabled}
                     >
                         {STATUS_OPTIONS.map((opt) => (
@@ -80,7 +83,7 @@ export function FilterPanel({ categories = [], disabled = false }) {
                             placeholder="Від (1917)"
                             className={`Filter-year-input ${isFromError ? 'Filter-year-input-error' : ''}`}
                             value={yearFrom}
-                            onChange={(e) => setFilter('yearFrom', e.target.value)}
+                            onChange={(e) => setCatalogFilter('yearFrom', e.target.value)}
                             disabled={disabled}
                             aria-label="Рік випуску від"
                             aria-invalid={Boolean(isFromError)}
@@ -91,7 +94,7 @@ export function FilterPanel({ categories = [], disabled = false }) {
                             placeholder="До (2035)"
                             className={`Filter-year-input ${isToError ? 'Filter-year-input-error' : ''}`}
                             value={yearTo}
-                            onChange={(e) => setFilter('yearTo', e.target.value)}
+                            onChange={(e) => setCatalogFilter('yearTo', e.target.value)}
                             disabled={disabled}
                             aria-label="Рік випуску до"
                             aria-invalid={Boolean(isToError)}
@@ -114,7 +117,7 @@ export function FilterPanel({ categories = [], disabled = false }) {
                             <button
                                 type="button"
                                 className="Filter-clear-text-btn"
-                                onClick={() => setFilter('genres', [])}
+                                onClick={() => setCatalogFilter('genres', [])}
                                 disabled={disabled}
                             >
                                 очистити
@@ -129,7 +132,7 @@ export function FilterPanel({ categories = [], disabled = false }) {
                                     type="button"
                                     key={name}
                                     className={`Genre-pill ${isSelected ? 'Genre-pill-selected' : ''}`}
-                                    onClick={() => toggleGenre(name)}
+                                    onClick={() => toggleCatalogGenre(name)}
                                     disabled={disabled}
                                 >
                                     {isSelected && <span className="Genre-pill-check" aria-hidden="true">✓ </span>}
@@ -144,7 +147,7 @@ export function FilterPanel({ categories = [], disabled = false }) {
                     <button
                         type="button"
                         className="Filter-reset-button"
-                        onClick={resetFilters}
+                        onClick={resetCatalogFilters}
                         disabled={disabled || !hasActiveFilters}
                     >
                         Скинути фільтри

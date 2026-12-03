@@ -1,13 +1,12 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { userLibraryService } from '../../api/userLibraryService.js';
-import { useDashboardStore } from '../../store/index.js';
+import { resetUserRating } from '../../store/index.js';
 import { useFeedback } from '../../hooks/index.js';
 import { LIBRARY_STATUS_LABELS } from '../../constants/filterConstants.js';
 import './ProfileLibraryList.css';
 
 export function ProfileLibraryList({ libraryItems = [], onDeleted }) {
-    const resetRating = useDashboardStore((state) => state.resetRating);
     const [libraryFilter, setLibraryFilter] = useState('all');
     const [confirmDeleteId, setConfirmDeleteId] = useState(null);
     const [actionFeedback, showActionFeedback] = useFeedback();
@@ -28,7 +27,7 @@ export function ProfileLibraryList({ libraryItems = [], onDeleted }) {
         try {
             await userLibraryService.deleteLibraryEntry(itemId);
             setConfirmDeleteId(null);
-            resetRating(itemId);
+            resetUserRating(itemId);
             if (onDeleted) onDeleted();
         } catch (err) {
             setConfirmDeleteId(null);

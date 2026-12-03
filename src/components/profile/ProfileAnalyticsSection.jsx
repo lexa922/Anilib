@@ -10,7 +10,11 @@ import {
     buildUserVsKitsuComparison,
     summarizeUserCritique
 } from '../../utils/profileAnalytics.js';
-import { useDashboardStore, selectProfileChartType } from '../../store/index.js';
+import {
+    useChartsStore,
+    selectProfileChartType,
+    setProfileChartType
+} from '../../store/index.js';
 import ChartTypeSwitcher from '../charts/ChartTypeSwitcher.jsx';
 import AnimeChart from '../charts/AnimeChart.jsx';
 import {
@@ -28,8 +32,7 @@ const ANALYTICS_MODES = [
 ];
 
 export function ProfileAnalyticsSection({ libraryItems = [], isEnriching = false }) {
-    const profileChartType = useDashboardStore(selectProfileChartType);
-    const setProfileChartType = useDashboardStore((state) => state.setProfileChartType);
+    const profileChartType = useChartsStore(selectProfileChartType);
 
     const [activeMode, setActiveMode] = useState('critique');
     const [timeframe, setTimeframe] = useState('all');

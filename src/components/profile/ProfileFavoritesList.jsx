@@ -1,7 +1,11 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ANIME_STATUS_LABELS } from '../../constants/filterConstants.js';
-import { useDashboardStore, selectFavorites } from '../../store/index.js';
+import {
+    useFavoritesStore,
+    selectFavoritesById,
+    clearFavorites
+} from '../../store/index.js';
 import FavoriteButton from '../common/FavoriteButton.jsx';
 import './ProfileFavoritesList.css';
 
@@ -13,8 +17,7 @@ const FAVORITE_STATUS_TABS = [
 ];
 
 export function ProfileFavoritesList() {
-    const favoritesMap = useDashboardStore(selectFavorites);
-    const clearFavorites = useDashboardStore((state) => state.clearFavorites);
+    const favoritesMap = useFavoritesStore(selectFavoritesById);
 
     const [statusFilter, setStatusFilter] = useState('all');
     const [confirmClear, setConfirmClear] = useState(false);

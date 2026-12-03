@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { animeApiClient } from '../services/index.js';
 import { useFetch, useBackNavigation } from '../hooks/index.js';
 import { ANIME_STATUS_LABELS } from '../constants/filterConstants.js';
-import { useDashboardStore, selectUserRating } from '../store/index.js';
+import { useRatingsStore, selectUserRating } from '../store/index.js';
 import AnimeDetailSkeleton from '../components/anime/AnimeDetailSkeleton.jsx';
 import AnimeLibraryPanel from '../components/anime/AnimeLibraryPanel.jsx';
 import FavoriteButton from '../components/common/FavoriteButton.jsx';
@@ -21,7 +21,7 @@ const SUBTYPE_LABELS = {
 export function AnimeDetailPage() {
     const { id } = useParams();
     const handleBack = useBackNavigation('/');
-    const userRating = useDashboardStore(selectUserRating(id));
+    const userRating = useRatingsStore(selectUserRating(id));
 
     const fetchAnime = useCallback((signal) => {
         return animeApiClient.getAnimeById(id, signal);

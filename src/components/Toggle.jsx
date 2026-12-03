@@ -1,11 +1,10 @@
 import './Toggle.css';
-import { useDashboardStore, selectTheme } from '../store/index.js';
+import { useTheme } from '../context/index.js';
 
 function Toggle({ isChecked, onToggle }) {
-    const theme = useDashboardStore(selectTheme);
-    const toggleTheme = useDashboardStore((state) => state.toggleTheme);
+    const { isDark, toggleTheme } = useTheme();
 
-    const checked = isChecked !== undefined ? isChecked : theme === 'dark';
+    const checked = isChecked !== undefined ? isChecked : isDark;
     const handleToggle = onToggle || toggleTheme;
 
     return (

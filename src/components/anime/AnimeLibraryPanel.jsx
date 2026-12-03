@@ -1,7 +1,12 @@
 import { useCallback, useState, useMemo } from 'react';
 import { userLibraryService } from '../../api/userLibraryService.js';
 import { useFetch, useFeedback } from '../../hooks/index.js';
-import { useDashboardStore, selectUserRating } from '../../store/index.js';
+import {
+    useRatingsStore,
+    selectUserRating,
+    setUserRating,
+    resetUserRating
+} from '../../store/index.js';
 import { LIBRARY_STATUS_OPTIONS } from '../../constants/filterConstants.js';
 import RatingCounter from '../RatingCounter.jsx';
 import './AnimeLibraryPanel.css';
@@ -17,9 +22,7 @@ export function AnimeLibraryPanel({
     animeSubtype = '',
     animeYear = null
 }) {
-    const storedRating = useDashboardStore(selectUserRating(animeId));
-    const setRating = useDashboardStore((state) => state.setRating);
-    const resetRating = useDashboardStore((state) => state.resetRating);
+    const storedRating = useRatingsStore(selectUserRating(animeId));
 
     const [libraryStatus, setLibraryStatus] = useState('plan_to_watch');
     const [episodesWatched, setEpisodesWatched] = useState(0);
@@ -42,7 +45,7 @@ export function AnimeLibraryPanel({
             const score = entry.user_score !== undefined && entry.user_score !== null
                 ? Number(entry.user_score)
                 : 0;
-            useDashboardStore.getState().setRating(animeId, score);
+            setUserRating(animeId, score);
         }
         return entry;
     }, [animeId]);
@@ -84,7 +87,7 @@ export function AnimeLibraryPanel({
 
     const handleRatingChange = (newVal) => {
         setLibraryRating(newVal);
-        setRating(animeId, newVal);
+        setUserRating(animeId, newVal);
     };
 
     const handleStepDown = () => {
@@ -183,7 +186,7 @@ export function AnimeLibraryPanel({
                 subtype: animeSubtype || '',
                 release_year: animeYear ?? null
             });
-            setRating(animeId, libraryRating);
+            setUserRating(animeId, libraryRating);
             setInLibrary(true);
             showFeedback('✓ Дані бібліотеки успішно збережено');
         } catch (err) {
@@ -203,7 +206,7 @@ export function AnimeLibraryPanel({
             setEpisodesInput('0');
             setNotes('');
             setLibraryRating(0);
-            resetRating(animeId);
+            resetUserRating(animeId);
             showFeedback('Тайтл видалено з вашої бібліотеки');
         } catch (err) {
             showFeedback(err.message || 'Помилка видалення з бібліотеки', true);

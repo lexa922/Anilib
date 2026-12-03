@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useDashboardStore, selectProfile } from '../../store/index.js';
-import { useFeedback } from '../../hooks/index.js';
+import { useProfileStore, selectUserProfile } from '../../store/index.js';
+import { useFeedback, useSaveUserProfile } from '../../hooks/index.js';
 import './ProfileEditorCard.css';
 
 const AVATAR_PRESETS = [
@@ -13,22 +13,21 @@ const AVATAR_PRESETS = [
 ];
 
 export function ProfileEditorCard() {
-    const profile = useDashboardStore(selectProfile);
-    const updateProfile = useDashboardStore((state) => state.updateProfile);
+    const profile = useProfileStore(selectUserProfile);
+    const { saveProfile, isSaving } = useSaveUserProfile();
 
     const [prevProfile, setPrevProfile] = useState(profile);
     const [username, setUsername] = useState(profile.username || '');
-    const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url || '');
+    const [avatarUrl, setAvatarUrl] = useState(profile.avatarUrl || '');
     const [bio, setBio] = useState(profile.bio || '');
     const [isDirty, setIsDirty] = useState(false);
     const [saveFeedback, showSaveFeedback] = useFeedback();
-    const [isSaving, setIsSaving] = useState(false);
 
     if (prevProfile !== profile) {
         setPrevProfile(profile);
         if (!isDirty) {
             setUsername(profile.username || '');
-            setAvatarUrl(profile.avatar_url || '');
+            setAvatarUrl(profile.avatarUrl || '');
             setBio(profile.bio || '');
         }
     }
@@ -41,11 +40,10 @@ export function ProfileEditorCard() {
             return;
         }
 
-        setIsSaving(true);
         try {
-            await updateProfile({
+            await saveProfile({
                 username: trimmedName,
-                avatar_url: avatarUrl.trim(),
+                avatarUrl: avatarUrl.trim(),
                 bio: bio.trim()
             });
             setIsDirty(false);
@@ -56,8 +54,6 @@ export function ProfileEditorCard() {
                 true,
                 false
             );
-        } finally {
-            setIsSaving(false);
         }
     };
 
@@ -65,7 +61,7 @@ export function ProfileEditorCard() {
         <div className="Profile-user-card">
             <div className="Profile-avatar-preview-wrap">
                 <img
-                    src={avatarUrl || profile.avatar_url || AVATAR_PRESETS[0].url}
+                    src={avatarUrl || profile.avatarUrl || AVATAR_PRESETS[0].url}
                     alt="Avatar"
                     className="Profile-avatar-preview"
                     onError={(e) => {

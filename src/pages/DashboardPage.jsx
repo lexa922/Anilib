@@ -9,7 +9,7 @@ import { useAnimeQuery, useDebounce, useGlobalCatalogCache } from '../hooks/inde
 import { filterAnimeList } from '../services/animeFiltering.js';
 import { isValidYearString, validateYears } from '../constants/filterConstants.js';
 import { calculateKpis } from '../utils/kpi.js';
-import { useDashboardStore, selectFilters } from '../store/index.js';
+import { useCatalogStore, selectCatalogFilters } from '../store/index.js';
 import './DashboardPage.css';
 
 export function DashboardPage() {
@@ -32,7 +32,7 @@ export function DashboardPage() {
         refreshCatalogCache
     } = useGlobalCatalogCache();
 
-    const filters = useDashboardStore(selectFilters);
+    const filters = useCatalogStore(selectCatalogFilters);
     const debouncedQuery = useDebounce(filters.query, 400);
 
     const yearValidationError = useMemo(

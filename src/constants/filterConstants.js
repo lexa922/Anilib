@@ -9,6 +9,13 @@ export const INITIAL_FILTERS = {
     yearTo: ''
 };
 
+export function createInitialFilters() {
+    return {
+        ...INITIAL_FILTERS,
+        genres: []
+    };
+}
+
 export const DEFAULT_SEARCH_QUERY = '';
 
 export function isValidYearString(value) {

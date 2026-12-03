@@ -6,3 +6,5 @@ export { useEnrichedLibrary } from './useEnrichedLibrary.js';
 export { useBackNavigation } from './useBackNavigation.js';
 export { useUrlParams, parseUrlParams, buildSearchParams } from './useUrlParams.js';
 export { useAnimeQuery } from './useAnimeQuery.js';
+export { useProfileSync, useSaveUserProfile } from './useProfileSync.js';
+export { useRatingsSync } from './useRatingsSync.js';

@@ -1,11 +1,14 @@
-import { useEffect, lazy, Suspense } from 'react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
 import Toggle from './components/Toggle';
+import { ThemeProvider } from './context/index.js';
+import { DEFAULT_AVATAR_URL } from './constants/profileConstants.js';
+import { useProfileSync, useRatingsSync } from './hooks/index.js';
 import {
-    useDashboardStore,
-    selectTheme,
+    useFavoritesStore,
     selectFavoritesCount,
-    selectProfile
+    useProfileStore,
+    selectUserProfile
 } from './store/index.js';
 import "./App.css";
 
@@ -15,8 +18,8 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 
 function AppHeader() {
-    const profile = useDashboardStore(selectProfile);
-    const favoritesCount = useDashboardStore(selectFavoritesCount);
+    const profile = useProfileStore(selectUserProfile);
+    const favoritesCount = useFavoritesStore(selectFavoritesCount);
     const location = useLocation();
 
     const searchParams = new URLSearchParams(location.search);
@@ -55,11 +58,11 @@ function AppHeader() {
                         className={`app-nav-link profile-link ${isProfile && !isFavoritesTab ? 'active' : ''}`}
                     >
                         <img
-                            src={profile.avatar_url || 'https://api.dicebear.com/7.x/bottts/svg?seed=AniLib'}
+                            src={profile.avatarUrl || DEFAULT_AVATAR_URL}
                             alt={profile.username}
                             className="app-nav-avatar"
                             onError={(e) => {
-                                e.target.src = 'https://api.dicebear.com/7.x/bottts/svg?seed=AniLib';
+                                e.target.src = DEFAULT_AVATAR_URL;
                             }}
                         />
                         <span className="app-nav-username">{profile.username || 'Профіль'}</span>
@@ -73,22 +76,12 @@ function AppHeader() {
 }
 
 export function App() {
-    const theme = useDashboardStore(selectTheme);
-    const loadProfile = useDashboardStore((state) => state.loadProfile);
-    const loadRatings = useDashboardStore((state) => state.loadRatings);
-
-    useEffect(() => {
-        document.documentElement.setAttribute('data-theme', theme);
-    }, [theme]);
-
-    useEffect(() => {
-        loadProfile();
-        loadRatings();
-    }, [loadProfile, loadRatings]);
+    useProfileSync();
+    useRatingsSync();
 
     return (
         <BrowserRouter>
-            <div className={`app-theme-wrapper ${theme === 'dark' ? 'dark-theme' : 'light-theme'}`}>
+            <ThemeProvider>
                 <div className="app-container">
                     <AppHeader />
 
@@ -109,7 +102,7 @@ export function App() {
                         </Suspense>
                     </main>
                 </div>
-            </div>
+            </ThemeProvider>
         </BrowserRouter>
     );
 }

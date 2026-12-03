@@ -1,10 +1,13 @@
 import { useState, useMemo } from 'react';
 import { buildChartDataset } from '../../utils/chartTransformers.js';
 import {
-    useDashboardStore,
-    selectChartType,
-    selectChartGroupBy,
-    selectHasActiveFilters
+    useChartsStore,
+    selectDashboardChartType,
+    selectDashboardChartDimension,
+    setDashboardChartType,
+    setDashboardChartDimension,
+    useCatalogStore,
+    selectHasActiveCatalogFilters
 } from '../../store/index.js';
 import ChartTypeSwitcher from './ChartTypeSwitcher.jsx';
 import AnimeChart from './AnimeChart.jsx';
@@ -39,19 +42,16 @@ export function AnalyticsChartSection({
     hasActiveFilters: hasActiveFiltersProp,
     onRefreshCache = null
 }) {
-    const chartType = useDashboardStore(selectChartType);
-    const chartGroupBy = useDashboardStore(selectChartGroupBy);
-    const storeHasActiveFilters = useDashboardStore(selectHasActiveFilters);
+    const chartType = useChartsStore(selectDashboardChartType);
+    const chartDimension = useChartsStore(selectDashboardChartDimension);
+    const storeHasActiveFilters = useCatalogStore(selectHasActiveCatalogFilters);
     const hasActiveFilters = hasActiveFiltersProp !== undefined ? hasActiveFiltersProp : storeHasActiveFilters;
-
-    const setChartType = useDashboardStore((state) => state.setChartType);
-    const setChartGroupBy = useDashboardStore((state) => state.setChartGroupBy);
 
     const [breakdownBy, setBreakdownBy] = useState('age');
 
     const dataset = useMemo(
-        () => buildChartDataset(animeList, chartGroupBy, { breakdownBy }),
-        [animeList, chartGroupBy, breakdownBy]
+        () => buildChartDataset(animeList, chartDimension, { breakdownBy }),
+        [animeList, chartDimension, breakdownBy]
     );
 
     const progressPercent = totalCount > 0
@@ -74,7 +74,7 @@ export function AnalyticsChartSection({
             : `Кеш БД Kitsu: ${processedCount.toLocaleString('uk-UA')} з ${totalCount.toLocaleString('uk-UA')} тайтлів`;
     }
 
-    const hintText = DIMENSION_HINTS[chartGroupBy] || '';
+    const hintText = DIMENSION_HINTS[chartDimension] || '';
 
     return (
         <section className="Analytics-chart-section" aria-label="Аналітика бази Kitsu">
@@ -107,7 +107,7 @@ export function AnalyticsChartSection({
                 <div className="Analytics-chart-controls">
                     <ChartTypeSwitcher
                         value={chartType}
-                        onChange={setChartType}
+                        onChange={setDashboardChartType}
                         allowScatter={Boolean(dataset.scatterConfig)}
                     />
                 </div>
@@ -116,13 +116,13 @@ export function AnalyticsChartSection({
             <div className="Analytics-toolbar-row">
                 <div className="Analytics-dimension-tabs" role="group" aria-label="Аналітичні зрізи">
                     {DIMENSION_TABS.map((tab) => {
-                        const isActive = chartGroupBy === tab.value;
+                        const isActive = chartDimension === tab.value;
                         return (
                             <button
                                 key={tab.value}
                                 type="button"
                                 className={`Analytics-dimension-tab ${isActive ? 'active' : ''}`}
-                                onClick={() => setChartGroupBy(tab.value)}
+                                onClick={() => setDashboardChartDimension(tab.value)}
                                 aria-pressed={isActive}
                             >
                                 {tab.label}
@@ -131,7 +131,7 @@ export function AnalyticsChartSection({
                     })}
                 </div>
 
-                {chartGroupBy === 'ageAndSubtype' && (
+                {chartDimension === 'ageAndSubtype' && (
                     <div className="Analytics-subtoggle" role="group" aria-label="Розбиття за цензом або форматом">
                         <button
                             type="button"

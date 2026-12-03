@@ -7,10 +7,15 @@ import { useMemo, useRef, useCallback } from "react";
 import { animeApiClient } from "../services/index.js";
 import { useFetch } from "../hooks/index.js";
 import {
-    useDashboardStore,
-    selectHasActiveFilters,
-    selectSort,
-    selectCurrentPage
+    useCatalogStore,
+    selectCatalogQuery,
+    selectHasActiveCatalogFilters,
+    selectCatalogSort,
+    selectCatalogPage,
+    setCatalogFilter,
+    resetCatalogFilters,
+    setCatalogSort,
+    setCatalogPage
 } from '../store/index.js';
 
 function AnimeSection({
@@ -18,15 +23,10 @@ function AnimeSection({
     loading = false,
     pageSize = 12
 }) {
-    const searchQuery = useDashboardStore((state) => state.filters.query);
-    const hasActiveFilters = useDashboardStore(selectHasActiveFilters);
-    const sort = useDashboardStore(selectSort);
-    const currentPage = useDashboardStore(selectCurrentPage);
-
-    const setFilter = useDashboardStore((state) => state.setFilter);
-    const resetFilters = useDashboardStore((state) => state.resetFilters);
-    const setSort = useDashboardStore((state) => state.setSort);
-    const setCurrentPage = useDashboardStore((state) => state.setCurrentPage);
+    const searchQuery = useCatalogStore(selectCatalogQuery);
+    const hasActiveFilters = useCatalogStore(selectHasActiveCatalogFilters);
+    const sort = useCatalogStore(selectCatalogSort);
+    const currentPage = useCatalogStore(selectCatalogPage);
 
     const fetchCategories = useCallback((signal) => {
         return animeApiClient.getCategories(40, signal);
@@ -52,20 +52,20 @@ function AnimeSection({
     const searchInputRef = useRef(null);
 
     const handleClearSearch = () => {
-        setFilter('query', '');
+        setCatalogFilter('query', '');
         if (searchInputRef.current) {
             searchInputRef.current.focus();
         }
     };
 
     const handleSortChange = (nextSort) => {
-        setSort(nextSort);
+        setCatalogSort(nextSort);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const handlePageChange = (nextPage) => {
         if (nextPage < 1) return;
-        setCurrentPage(nextPage);
+        setCatalogPage(nextPage);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -91,7 +91,7 @@ function AnimeSection({
                             className="Anime-search-input"
                             placeholder="Пошук аніме за назвою..."
                             value={searchQuery}
-                            onChange={(e) => setFilter('query', e.target.value)}
+                            onChange={(e) => setCatalogFilter('query', e.target.value)}
                             aria-label="Пошук аніме за назвою"
                         />
                         {searchQuery && (
@@ -121,7 +121,7 @@ function AnimeSection({
                                 <button
                                     type="button"
                                     className="Anime-reset-btn"
-                                    onClick={resetFilters}
+                                    onClick={resetCatalogFilters}
                                     disabled={loading}
                                     title="Скинути всі активні фільтри та пошук"
                                 >
@@ -149,7 +149,7 @@ function AnimeSection({
                             <div className="Anime-empty-msg">
                                 <p>За вказаними фільтрами не знайдено жодного тайтла.</p>
                                 {hasActiveFilters && (
-                                    <button type="button" className="Anime-reset-btn" onClick={resetFilters}>
+                                    <button type="button" className="Anime-reset-btn" onClick={resetCatalogFilters}>
                                         Скинути фільтри
                                     </button>
                                 )}

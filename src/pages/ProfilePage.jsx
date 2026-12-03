@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { userLibraryService } from '../api/userLibraryService.js';
 import { useFetch, useBackNavigation, useEnrichedLibrary } from '../hooks/index.js';
-import { useDashboardStore, selectFavoritesCount } from '../store/index.js';
+import { useFavoritesStore, selectFavoritesCount } from '../store/index.js';
 import KpiCard from '../components/KpiCard.jsx';
 import ProfileSkeleton from '../components/profile/ProfileSkeleton.jsx';
 import ProfileEditorCard from '../components/profile/ProfileEditorCard.jsx';
@@ -16,7 +16,7 @@ export function ProfilePage() {
     const [searchParams, setSearchParams] = useSearchParams();
     const activeTab = searchParams.get('tab') === 'favorites' ? 'favorites' : 'library';
 
-    const favoritesCount = useDashboardStore(selectFavoritesCount);
+    const favoritesCount = useFavoritesStore(selectFavoritesCount);
 
     const fetchStats = useCallback((signal) => {
         return userLibraryService.getLibraryStats(signal);

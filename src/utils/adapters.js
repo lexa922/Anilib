@@ -1,3 +1,5 @@
+import { DEFAULT_AVATAR_URL, DEFAULT_USER_PROFILE } from '../constants/profileConstants.js';
+
 export function normalizeAnime(rawItem) {
     if (!rawItem) return null;
 
@@ -69,4 +71,78 @@ export function normalizeAnime(rawItem) {
         endDate: null,
         year: mockYear
     };
+}
+
+/**
+ * Converts a normalized anime entity into a compact snapshot for favorites storage.
+ * @param {Object} anime
+ * @returns {Object}
+ */
+export function toCompactFavorite(anime) {
+    return {
+        id: String(anime.id),
+        title: anime.title || 'Без назви',
+        score: anime.score ?? null,
+        episodes: anime.episodes ?? null,
+        status: anime.status ?? '',
+        subtype: anime.subtype || '',
+        startDate: anime.startDate || null,
+        year: anime.year ?? null,
+        userCount: anime.userCount || 0,
+        poster: anime.poster || '',
+        genres: Array.isArray(anime.genres) ? [...anime.genres] : []
+    };
+}
+
+/**
+ * Normalizes a raw API (snake_case) or cached profile object into camelCase domain format.
+ * @param {Object|null|undefined} rawProfile
+ * @returns {{ username: string, avatarUrl: string, bio: string, updatedAt: string|null }}
+ */
+export function normalizeUserProfile(rawProfile) {
+    if (!rawProfile || typeof rawProfile !== 'object') {
+        return { ...DEFAULT_USER_PROFILE };
+    }
+
+    const avatarUrl = rawProfile.avatarUrl ?? rawProfile.avatar_url;
+    const updatedAt = rawProfile.updatedAt ?? rawProfile.updated_at ?? null;
+
+    return {
+        username: rawProfile.username || DEFAULT_USER_PROFILE.username,
+        avatarUrl: avatarUrl || DEFAULT_AVATAR_URL,
+        bio: rawProfile.bio !== undefined && rawProfile.bio !== null
+            ? rawProfile.bio
+            : DEFAULT_USER_PROFILE.bio,
+        updatedAt
+    };
+}
+
+/**
+ * Converts frontend camelCase profile updates into the backend snake_case payload.
+ * @param {{ username?: string, avatarUrl?: string, bio?: string }} profile
+ * @returns {{ username: string, avatar_url: string, bio: string }}
+ */
+export function toUserProfilePayload(profile = {}) {
+    return {
+        username: profile.username ?? '',
+        avatar_url: profile.avatarUrl ?? profile.avatar_url ?? '',
+        bio: profile.bio ?? ''
+    };
+}
+
+/**
+ * Extracts a `{ [animeId]: score }` map from raw library items returned by the API.
+ * @param {Array<Object>} libraryItems
+ * @returns {Record<string, number>}
+ */
+export function extractRatingsMap(libraryItems = []) {
+    if (!Array.isArray(libraryItems)) return {};
+
+    const ratingsById = {};
+    for (const item of libraryItems) {
+        if (item && item.id && Number(item.user_score) > 0) {
+            ratingsById[String(item.id)] = Number(item.user_score);
+        }
+    }
+    return ratingsById;
 }
