@@ -6,6 +6,7 @@ import {
     selectFavoritesById,
     clearFavorites
 } from '../../store/index.js';
+import { ROUTES, buildAnimeDetailPath } from '../../router/routes.js';
 import FavoriteButton from '../common/FavoriteButton.jsx';
 import './ProfileFavoritesList.css';
 
@@ -110,7 +111,7 @@ export function ProfileFavoritesList() {
                     <p>
                         Натискайте на іконку сердечка на картках у каталозі або на сторінці деталей, щоб додати улюблені аніме сюди.
                     </p>
-                    <Link to="/" className="Profile-go-catalog-btn">
+                    <Link to={ROUTES.HOME} className="Profile-go-catalog-btn">
                         Перейти до каталогу аніме
                     </Link>
                 </div>
@@ -140,7 +141,7 @@ export function ProfileFavoritesList() {
                                     )}
 
                                     <div className="Item-main-info">
-                                        <Link to={`/anime/${anime.id}`} className="Item-title-link">
+                                        <Link to={buildAnimeDetailPath(anime.id)} className="Item-title-link">
                                             {anime.title}
                                         </Link>
                                         <div className="Item-meta-row">
@@ -169,7 +170,7 @@ export function ProfileFavoritesList() {
                                 </div>
 
                                 <div className="Item-actions">
-                                    <Link to={`/anime/${anime.id}`} className="Item-view-btn">
+                                    <Link to={buildAnimeDetailPath(anime.id)} className="Item-view-btn">
                                         Деталі →
                                     </Link>
                                     <FavoriteButton anime={anime} variant="icon" />

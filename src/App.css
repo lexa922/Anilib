@@ -153,6 +153,39 @@
   text-overflow: ellipsis;
 }
 
+.app-nav-login-link {
+  background-color: var(--accent-color);
+  color: #ffffff;
+  border-color: var(--accent-color);
+}
+
+.app-nav-login-link:hover,
+.app-nav-login-link.active {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: #ffffff;
+}
+
+.app-nav-auth-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+}
+
+.app-nav-logout-btn:hover {
+  border-color: var(--favorite-color);
+  color: var(--favorite-color);
+  background-color: var(--favorite-light);
+}
+
 .app-route-loading {
   display: flex;
   align-items: center;

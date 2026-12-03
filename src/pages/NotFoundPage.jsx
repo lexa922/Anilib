@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ROUTES } from '../router/routes.js';
 import './NotFoundPage.css';
 
 export function NotFoundPage() {
@@ -10,7 +11,7 @@ export function NotFoundPage() {
                 <p className="NotFound-desc">
                     Сторінка, яку ви шукаєте, не існує, була переміщена або видалена.
                 </p>
-                <Link to="/" className="NotFound-btn">
+                <Link to={ROUTES.HOME} className="NotFound-btn">
                     ← Повернутися до каталогу
                 </Link>
             </div>

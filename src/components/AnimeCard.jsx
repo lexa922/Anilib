@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useRatingsStore, selectUserRating } from '../store/index.js';
 import { ANIME_STATUS_LABELS } from '../constants/filterConstants.js';
+import { buildAnimeDetailPath } from '../router/routes.js';
 import FavoriteButton from './common/FavoriteButton.jsx';
 import "./AnimeCard.css";
 
@@ -11,7 +12,7 @@ function AnimeCard({ anime }) {
     const statusText = ANIME_STATUS_LABELS[(anime.status || '').toLowerCase()] || anime.status;
 
     return (
-        <Link to={`/anime/${anime.id}`} className="Anime-card-link">
+        <Link to={buildAnimeDetailPath(anime.id)} className="Anime-card-link">
             <div className="Anime-card">
                 <div className="Anime-card-poster-wrap">
                     {posterUrl ? (

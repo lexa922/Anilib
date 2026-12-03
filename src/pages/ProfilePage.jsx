@@ -1,20 +1,17 @@
-import { useCallback } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Suspense, useCallback, useMemo } from 'react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { userLibraryService } from '../api/userLibraryService.js';
 import { useFetch, useBackNavigation, useEnrichedLibrary } from '../hooks/index.js';
 import { useFavoritesStore, selectFavoritesCount } from '../store/index.js';
+import { ROUTES } from '../router/routes.js';
 import KpiCard from '../components/KpiCard.jsx';
 import ProfileSkeleton from '../components/profile/ProfileSkeleton.jsx';
 import ProfileEditorCard from '../components/profile/ProfileEditorCard.jsx';
 import ProfileAnalyticsSection from '../components/profile/ProfileAnalyticsSection.jsx';
-import ProfileLibraryList from '../components/profile/ProfileLibraryList.jsx';
-import ProfileFavoritesList from '../components/profile/ProfileFavoritesList.jsx';
 import './ProfilePage.css';
 
 export function ProfilePage() {
-    const handleBack = useBackNavigation('/');
-    const [searchParams, setSearchParams] = useSearchParams();
-    const activeTab = searchParams.get('tab') === 'favorites' ? 'favorites' : 'library';
+    const handleBack = useBackNavigation(ROUTES.HOME);
 
     const favoritesCount = useFavoritesStore(selectFavoritesCount);
 
@@ -40,22 +37,15 @@ export function ProfilePage() {
 
     const { items: enrichedLibraryItems, isEnriching } = useEnrichedLibrary(libraryItems || []);
 
-    const handleRetry = () => {
+    const handleRetry = useCallback(() => {
         refetchStats();
         refetchLibrary();
-    };
+    }, [refetchStats, refetchLibrary]);
 
-    const handleSelectTab = (tabName) => {
-        setSearchParams((prev) => {
-            const next = new URLSearchParams(prev);
-            if (tabName === 'favorites') {
-                next.set('tab', 'favorites');
-            } else {
-                next.delete('tab');
-            }
-            return next;
-        }, { replace: true });
-    };
+    const outletContext = useMemo(() => ({
+        libraryItems: enrichedLibraryItems,
+        onDeleted: handleRetry
+    }), [enrichedLibraryItems, handleRetry]);
 
     if (statsError || libraryError) {
         const errorDetails = statsError?.message || libraryError?.message || 'Не вдалося встановити зв\'язок із сервером.';
@@ -67,7 +57,7 @@ export function ProfilePage() {
                         ← Назад
                     </button>
                     <div className="Profile-breadcrumbs">
-                        <Link to="/">Головна</Link>
+                        <Link to={ROUTES.HOME}>Головна</Link>
                         <span>/</span>
                         <span className="Profile-breadcrumb-current">Помилка з'єднання</span>
                     </div>
@@ -88,7 +78,7 @@ export function ProfilePage() {
                         >
                             ↻ Спробувати знову
                         </button>
-                        <Link to="/" className="Profile-btn-secondary">
+                        <Link to={ROUTES.HOME} className="Profile-btn-secondary">
                             Повернутися до каталогу
                         </Link>
                     </div>
@@ -185,35 +175,32 @@ export function ProfilePage() {
                     />
 
                     <div className="Profile-collections-box">
-                        <div className="Profile-collections-tabs" role="tablist" aria-label="Колекції профілю">
-                            <button
-                                type="button"
-                                role="tab"
-                                aria-selected={activeTab === 'library'}
-                                className={`Profile-collection-tab ${activeTab === 'library' ? 'active' : ''}`}
-                                onClick={() => handleSelectTab('library')}
+                        <nav className="Profile-collections-tabs" aria-label="Колекції профілю">
+                            <NavLink
+                                to={ROUTES.PROFILE_LIBRARY}
+                                replace
+                                className={({ isActive }) => `Profile-collection-tab ${isActive ? 'active' : ''}`}
                             >
                                 📚 Моя бібліотека ({(libraryItems || []).length})
-                            </button>
-                            <button
-                                type="button"
-                                role="tab"
-                                aria-selected={activeTab === 'favorites'}
-                                className={`Profile-collection-tab fav-tab ${activeTab === 'favorites' ? 'active' : ''}`}
-                                onClick={() => handleSelectTab('favorites')}
+                            </NavLink>
+                            <NavLink
+                                to={ROUTES.PROFILE_FAVORITES}
+                                replace
+                                className={({ isActive }) => `Profile-collection-tab fav-tab ${isActive ? 'active' : ''}`}
                             >
                                 ♥ Обрані тайтли ({favoritesCount})
-                            </button>
-                        </div>
+                            </NavLink>
+                        </nav>
 
-                        {activeTab === 'favorites' ? (
-                            <ProfileFavoritesList />
-                        ) : (
-                            <ProfileLibraryList
-                                libraryItems={enrichedLibraryItems}
-                                onDeleted={handleRetry}
-                            />
-                        )}
+                        <Suspense
+                            fallback={
+                                <div className="app-route-loading" role="status" aria-live="polite">
+                                    Завантаження вкладки...
+                                </div>
+                            }
+                        >
+                            <Outlet context={outletContext} />
+                        </Suspense>
                     </div>
                 </div>
             </div>

@@ -4,6 +4,7 @@ import { userLibraryService } from '../../api/userLibraryService.js';
 import { resetUserRating } from '../../store/index.js';
 import { useFeedback } from '../../hooks/index.js';
 import { LIBRARY_STATUS_LABELS } from '../../constants/filterConstants.js';
+import { ROUTES, buildAnimeDetailPath } from '../../router/routes.js';
 import './ProfileLibraryList.css';
 
 export function ProfileLibraryList({ libraryItems = [], onDeleted }) {
@@ -67,7 +68,7 @@ export function ProfileLibraryList({ libraryItems = [], onDeleted }) {
                     <span className="Empty-icon">📭</span>
                     <h4>У цій категорії поки що немає збережених тайтлів</h4>
                     <p>Ви можете відкрити будь-яке аніме з каталогу та додати його до власної бібліотеки.</p>
-                    <Link to="/" className="Profile-go-catalog-btn">
+                    <Link to={ROUTES.HOME} className="Profile-go-catalog-btn">
                         Перейти до каталогу аніме
                     </Link>
                 </div>
@@ -76,7 +77,7 @@ export function ProfileLibraryList({ libraryItems = [], onDeleted }) {
                     {filteredItems.map((item) => (
                         <div key={item.id} className="Profile-library-item">
                             <div className="Item-main-info">
-                                <Link to={`/anime/${item.id}`} className="Item-title-link">
+                                <Link to={buildAnimeDetailPath(item.id)} className="Item-title-link">
                                     {item.title}
                                 </Link>
                                 <div className="Item-meta-row">
@@ -98,7 +99,7 @@ export function ProfileLibraryList({ libraryItems = [], onDeleted }) {
                             </div>
 
                             <div className="Item-actions">
-                                <Link to={`/anime/${item.id}`} className="Item-view-btn">
+                                <Link to={buildAnimeDetailPath(item.id)} className="Item-view-btn">
                                     Деталі →
                                 </Link>
                                 {confirmDeleteId === item.id ? (

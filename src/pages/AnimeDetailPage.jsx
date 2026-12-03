@@ -4,6 +4,7 @@ import { animeApiClient } from '../services/index.js';
 import { useFetch, useBackNavigation } from '../hooks/index.js';
 import { ANIME_STATUS_LABELS } from '../constants/filterConstants.js';
 import { useRatingsStore, selectUserRating } from '../store/index.js';
+import { ROUTES } from '../router/routes.js';
 import AnimeDetailSkeleton from '../components/anime/AnimeDetailSkeleton.jsx';
 import AnimeLibraryPanel from '../components/anime/AnimeLibraryPanel.jsx';
 import FavoriteButton from '../components/common/FavoriteButton.jsx';
@@ -20,7 +21,7 @@ const SUBTYPE_LABELS = {
 
 export function AnimeDetailPage() {
     const { id } = useParams();
-    const handleBack = useBackNavigation('/');
+    const handleBack = useBackNavigation(ROUTES.HOME);
     const userRating = useRatingsStore(selectUserRating(id));
 
     const fetchAnime = useCallback((signal) => {
@@ -43,7 +44,7 @@ export function AnimeDetailPage() {
                         ← Назад
                     </button>
                     <div className="Anime-detail-breadcrumbs">
-                        <Link to="/">Головна</Link>
+                        <Link to={ROUTES.HOME}>Головна</Link>
                         <span>/</span>
                         <span>Помилка</span>
                     </div>
@@ -60,7 +61,7 @@ export function AnimeDetailPage() {
                             : (error?.message || 'Виникла непередбачена помилка під час запиту до API.')}
                     </p>
                     <div className="Detail-error-actions">
-                        <Link to="/" className="Detail-btn-primary">
+                        <Link to={ROUTES.HOME} className="Detail-btn-primary">
                             Повернутися до каталогу
                         </Link>
                         <button type="button" className="Detail-btn-secondary" onClick={refetch}>

@@ -644,6 +644,9 @@
 }
 
 .Profile-collection-tab {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
     padding: 0.5rem 1rem;
     border-radius: 8px;
     border: 1px solid var(--border-color);

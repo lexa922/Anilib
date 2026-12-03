@@ -1,3 +1,4 @@
+export * from './auth/index.js';
 export * from './catalog/index.js';
 export * from './favorites/index.js';
 export * from './charts/index.js';
