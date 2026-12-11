@@ -12,7 +12,7 @@ export function setUserProfile(rawProfile) {
     return normalized;
 }
 
-export function patchUserProfile(updates = {}) {
+export function updateUserProfile(updates = {}) {
     let nextProfile = null;
     useProfileStore.setState(
         (state) => {
@@ -23,7 +23,7 @@ export function patchUserProfile(updates = {}) {
             return { profile: nextProfile };
         },
         undefined,
-        'profile/patchUserProfile'
+        'profile/updateUserProfile'
     );
     return nextProfile;
 }

@@ -3,7 +3,7 @@ import { ThemeContext } from './ThemeContext.js';
 
 const THEME_STORAGE_KEY = 'anilib_theme';
 
-function readInitialTheme() {
+function getInitialTheme() {
     try {
         if (typeof localStorage !== 'undefined') {
             const saved = localStorage.getItem(THEME_STORAGE_KEY);
@@ -12,13 +12,13 @@ function readInitialTheme() {
             }
         }
     } catch {
-        // Ignore storage read errors
+        return 'dark';
     }
     return 'dark';
 }
 
 export function ThemeProvider({ children }) {
-    const [theme, setTheme] = useState(readInitialTheme);
+    const [theme, setTheme] = useState(getInitialTheme);
     const isDark = theme === 'dark';
 
     useEffect(() => {
@@ -26,7 +26,7 @@ export function ThemeProvider({ children }) {
         try {
             localStorage.setItem(THEME_STORAGE_KEY, theme);
         } catch {
-            // Ignore storage write errors
+            return;
         }
     }, [theme]);
 

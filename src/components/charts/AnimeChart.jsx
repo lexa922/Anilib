@@ -18,6 +18,7 @@ import {
     Tooltip,
     Legend
 } from 'recharts';
+import { Card, Badge, Skeleton, EmptyState } from '../../design-system/index.js';
 import './AnimeChart.css';
 
 function formatTooltipValue(val, unit = '') {
@@ -38,10 +39,12 @@ function ChartTooltip({ active, payload, label, seriesMeta = [] }) {
     const plottedKeys = new Set(seriesMeta.map((s) => s.dataKey));
 
     return (
-        <div className="Anime-chart-tooltip">
+        <Card variant="elevated" padding="sm" className="Anime-chart-tooltip">
             <div className="Anime-chart-tooltip-label">{headerTitle}</div>
             {row.insight && (
-                <div className="Anime-chart-tooltip-insight">{row.insight}</div>
+                <Badge variant="primary" size="sm" className="Anime-chart-tooltip-insight">
+                    {row.insight}
+                </Badge>
             )}
             <div className="Anime-chart-tooltip-rows">
                 {payload.map((entry) => {
@@ -81,7 +84,7 @@ function ChartTooltip({ active, payload, label, seriesMeta = [] }) {
                     </div>
                 )}
             </div>
-        </div>
+        </Card>
     );
 }
 
@@ -93,31 +96,33 @@ function ScatterPointTooltip({ active, payload }) {
     const row = payload[0]?.payload || {};
 
     return (
-        <div className="Anime-chart-tooltip">
+        <Card variant="elevated" padding="sm" className="Anime-chart-tooltip">
             <div className="Anime-chart-tooltip-label">{row.fullTitle || row.label}</div>
             {row.insight && (
-                <div className="Anime-chart-tooltip-insight">{row.insight}</div>
+                <Badge variant="primary" size="sm" className="Anime-chart-tooltip-insight">
+                    {row.insight}
+                </Badge>
             )}
             <div className="Anime-chart-tooltip-rows">
                 <div className="Anime-chart-tooltip-row">
-                    <span className="Anime-chart-tooltip-dot" style={{ backgroundColor: 'var(--accent-color)' }} />
+                    <span className="Anime-chart-tooltip-dot" style={{ backgroundColor: 'var(--color-primary)' }} />
                     <span className="Anime-chart-tooltip-name">Рейтинг Kitsu:</span>
                     <span className="Anime-chart-tooltip-val">{row.score} / 10</span>
                 </div>
                 <div className="Anime-chart-tooltip-row">
-                    <span className="Anime-chart-tooltip-dot" style={{ backgroundColor: 'var(--chart-secondary)' }} />
+                    <span className="Anime-chart-tooltip-dot" style={{ backgroundColor: 'var(--color-secondary)' }} />
                     <span className="Anime-chart-tooltip-name">Аудиторія:</span>
                     <span className="Anime-chart-tooltip-val">{Number(row.userCount || 0).toLocaleString('uk-UA')}</span>
                 </div>
                 {row.favoritesCount != null && (
                     <div className="Anime-chart-tooltip-row">
-                        <span className="Anime-chart-tooltip-dot" style={{ backgroundColor: 'var(--favorite-color)' }} />
+                        <span className="Anime-chart-tooltip-dot" style={{ backgroundColor: 'var(--color-favorite)' }} />
                         <span className="Anime-chart-tooltip-name">У фаворитах:</span>
                         <span className="Anime-chart-tooltip-val">{Number(row.favoritesCount).toLocaleString('uk-UA')}</span>
                     </div>
                 )}
             </div>
-        </div>
+        </Card>
     );
 }
 
@@ -180,17 +185,21 @@ export function AnimeChart({
     if (loading && !hasData) {
         return (
             <div className="Anime-chart-loading" aria-busy="true" aria-label="Завантаження графіка">
-                <div className="Anime-chart-skeleton skeleton-shimmer" />
+                <Skeleton variant="rect" width="100%" height="20rem" radius="md" />
             </div>
         );
     }
 
     if (!loading && !hasData) {
         return (
-            <div className="Anime-chart-empty">
-                <span className="Anime-chart-empty-icon" aria-hidden="true">📊</span>
-                <p className="Anime-chart-empty-text">{emptyMessage}</p>
-            </div>
+            <EmptyState
+                variant="dashed"
+                padding="lg"
+                icon="📊"
+                title="Немає даних для візуалізації"
+                description={emptyMessage}
+                className="Anime-chart-empty"
+            />
         );
     }
 

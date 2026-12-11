@@ -1,0 +1,56 @@
+.Anime-rating-widget {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 100%;
+}
+
+.Anime-rating {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-2-5);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.Anime-rating-label {
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    color: var(--color-text-secondary);
+}
+
+.Anime-rating-score-badge {
+    min-width: 3.5rem;
+    justify-content: center;
+    font-weight: var(--font-bold);
+}
+
+.Anime-rating-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-inline-start: auto;
+}
+
+.Rating-step-btn {
+    min-height: 1.75rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+}
+
+.Rating-reset-btn {
+    min-height: 1.75rem;
+    padding-block: 0;
+    padding-inline: var(--space-2);
+    font-size: var(--text-2xs);
+}
+
+.Anime-rating-action-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2-5);
+}

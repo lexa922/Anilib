@@ -76,7 +76,7 @@ export function useAnimeQuery(initialOptions = {}) {
         updateUrlParams
     ]);
 
-    const fetchExecutor = useCallback((signal) => {
+    const getAnimePage = useCallback((signal) => {
         return animeApiClient.getAnimePage(
             {
                 query: debouncedQuery,
@@ -104,7 +104,7 @@ export function useAnimeQuery(initialOptions = {}) {
     ]);
 
     const { data: apiData, loading, error, refetch } = useFetch(
-        fetchExecutor,
+        getAnimePage,
         [
             debouncedQuery,
             filters.status,

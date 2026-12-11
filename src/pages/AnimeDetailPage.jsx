@@ -2,9 +2,10 @@ import { useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { animeApiClient } from '../services/index.js';
 import { useFetch, useBackNavigation } from '../hooks/index.js';
-import { ANIME_STATUS_LABELS } from '../constants/filterConstants.js';
+import { ANIME_STATUS_LABELS, getAnimeStatusVariant } from '../constants/filterConstants.js';
 import { useRatingsStore, selectUserRating } from '../store/index.js';
 import { ROUTES } from '../router/routes.js';
+import { Card, Badge, Button, EmptyState } from '../design-system/index.js';
 import AnimeDetailSkeleton from '../components/anime/AnimeDetailSkeleton.jsx';
 import AnimeLibraryPanel from '../components/anime/AnimeLibraryPanel.jsx';
 import FavoriteButton from '../components/common/FavoriteButton.jsx';
@@ -24,11 +25,11 @@ export function AnimeDetailPage() {
     const handleBack = useBackNavigation(ROUTES.HOME);
     const userRating = useRatingsStore(selectUserRating(id));
 
-    const fetchAnime = useCallback((signal) => {
+    const getAnime = useCallback((signal) => {
         return animeApiClient.getAnimeById(id, signal);
     }, [id]);
 
-    const { data: anime, loading, error, refetch } = useFetch(fetchAnime, [id]);
+    const { data: anime, loading, error, refetch } = useFetch(getAnime, [id]);
 
     if (loading) {
         return <AnimeDetailSkeleton onBack={handleBack} />;
@@ -40,9 +41,9 @@ export function AnimeDetailPage() {
         return (
             <div className="Anime-detail-container">
                 <div className="Anime-detail-nav">
-                    <button type="button" className="Anime-detail-back-btn" onClick={handleBack}>
+                    <Button variant="outline" size="sm" onClick={handleBack}>
                         ← Назад
-                    </button>
+                    </Button>
                     <div className="Anime-detail-breadcrumbs">
                         <Link to={ROUTES.HOME}>Головна</Link>
                         <span>/</span>
@@ -50,25 +51,26 @@ export function AnimeDetailPage() {
                     </div>
                 </div>
 
-                <div className="Anime-detail-error-card">
-                    <div className="Detail-error-icon">{is404 ? '🔍' : '⚠️'}</div>
-                    <h2 className="Detail-error-title">
-                        {is404 ? 'Тайтл не знайдено (404)' : 'Не вдалося завантажити тайтл'}
-                    </h2>
-                    <p className="Detail-error-desc">
-                        {is404
+                <EmptyState
+                    icon={is404 ? '🔍' : '⚠️'}
+                    tone={is404 ? 'neutral' : 'danger'}
+                    title={is404 ? 'Тайтл не знайдено (404)' : 'Не вдалося завантажити тайтл'}
+                    description={
+                        is404
                             ? `Аніме з ідентифікатором "${id}" не існує або було видалено з каталогу.`
-                            : (error?.message || 'Виникла непередбачена помилка під час запиту до API.')}
-                    </p>
-                    <div className="Detail-error-actions">
-                        <Link to={ROUTES.HOME} className="Detail-btn-primary">
-                            Повернутися до каталогу
-                        </Link>
-                        <button type="button" className="Detail-btn-secondary" onClick={refetch}>
-                            Спробувати знову
-                        </button>
-                    </div>
-                </div>
+                            : (error?.message || 'Виникла непередбачена помилка під час запиту до API.')
+                    }
+                    actions={
+                        <>
+                            <Button as={Link} to={ROUTES.HOME} variant="primary" size="md">
+                                Повернутися до каталогу
+                            </Button>
+                            <Button variant="secondary" size="md" onClick={refetch}>
+                                Спробувати знову
+                            </Button>
+                        </>
+                    }
+                />
             </div>
         );
     }
@@ -81,11 +83,11 @@ export function AnimeDetailPage() {
     return (
         <div className="Anime-detail-container">
             <div className="Anime-detail-nav">
-                <button type="button" className="Anime-detail-back-btn" onClick={handleBack}>
+                <Button variant="outline" size="sm" onClick={handleBack}>
                     ← Назад
-                </button>
+                </Button>
                 <div className="Anime-detail-breadcrumbs">
-                    <Link to="/">Головна</Link>
+                    <Link to={ROUTES.HOME}>Головна</Link>
                     <span>/</span>
                     <span className="Anime-detail-breadcrumb-current">{anime.title}</span>
                 </div>
@@ -108,12 +110,12 @@ export function AnimeDetailPage() {
                         />
                     )}
 
-                    <div className="Anime-detail-meta-box">
+                    <Card variant="surface" padding="sm" className="Anime-detail-meta-box">
                         <div className="Detail-meta-row">
                             <span className="Detail-meta-label">Статус:</span>
-                            <span className={`Anime-card-badge status-${(anime.status || '').toLowerCase()}`}>
+                            <Badge variant={getAnimeStatusVariant(normalizedStatus)} size="sm" dot>
                                 {statusText}
-                            </span>
+                            </Badge>
                         </div>
 
                         <div className="Detail-meta-row">
@@ -183,7 +185,7 @@ export function AnimeDetailPage() {
                                 <span className="Detail-meta-val">{anime.userCount.toLocaleString()}</span>
                             </div>
                         )}
-                    </div>
+                    </Card>
 
                     <AnimeLibraryPanel
                         animeId={id}
@@ -198,28 +200,29 @@ export function AnimeDetailPage() {
                     />
                 </div>
 
-                <div className="Anime-detail-content">
+                <Card variant="surface" padding="lg" className="Anime-detail-content">
                     <div className="Anime-detail-header-block">
                         <div className="Anime-detail-scores-row">
-                            <div className="Anime-detail-score-pill">
+                            <Badge variant="primary" size="lg" pill>
                                 ★ {anime.score ? `${anime.score} / 10` : 'Без оцінки'}
-                            </div>
+                            </Badge>
                             {!isUpcoming && userRating > 0 && (
-                                <div className="Anime-detail-user-score-pill">
+                                <Badge variant="warning" size="lg" pill>
                                     ★ Ваша оцінка: {userRating} / 10
-                                </div>
+                                </Badge>
                             )}
                             <FavoriteButton anime={anime} variant="button" className="Anime-detail-fav-btn" />
                         </div>
+
                         <h1 className="Anime-detail-title">{anime.title}</h1>
 
                         {(anime.englishTitle || anime.japaneseTitle) && (
                             <div className="Anime-detail-alt-titles">
                                 {anime.englishTitle && (
-                                    <span className="Detail-alt-en">EN: {anime.englishTitle}</span>
+                                    <span>EN: {anime.englishTitle}</span>
                                 )}
                                 {anime.japaneseTitle && (
-                                    <span className="Detail-alt-ja">JA: {anime.japaneseTitle}</span>
+                                    <span>JA: {anime.japaneseTitle}</span>
                                 )}
                             </div>
                         )}
@@ -233,9 +236,9 @@ export function AnimeDetailPage() {
                                     const name = typeof g === 'string' ? g : g.name;
                                     const key = typeof g === 'object' ? (g.id || name) : `${name}-${idx}`;
                                     return (
-                                        <span key={key} className="Detail-genre-tag">
+                                        <Badge key={key} variant="neutral" size="md" pill>
                                             {name}
-                                        </span>
+                                        </Badge>
                                     );
                                 })
                             ) : (
@@ -263,18 +266,17 @@ export function AnimeDetailPage() {
                                 />
                             </div>
                         ) : (
-                            <div className="Anime-trailer-placeholder">
-                                <span className="Anime-trailer-placeholder-icon">🍿📺✨</span>
-                                <h4 className="Anime-trailer-placeholder-title">Трейлер ісекайнувся в інший світ!</h4>
-                                <p className="Anime-trailer-placeholder-text">
-                                    Схоже, вантажівка-сан перехопила відеострічку по дорозі до нашої бази даних.
-                                    Або режисери вирішили зберегти абсолютну інтригу до самого перегляду.
-                                </p>
-                                <span className="Anime-trailer-placeholder-badge">(Офіційний трейлер не надано Kitsu API)</span>
-                            </div>
+                            <EmptyState
+                                variant="dashed"
+                                padding="lg"
+                                icon="🍿📺✨"
+                                title="Трейлер ісекайнувся в інший світ!"
+                                description="Схоже, вантажівка-сан перехопила відеострічку по дорозі до нашої бази даних. Або режисери вирішили зберегти абсолютну інтригу до самого перегляду."
+                                badge="(Офіційний трейлер не надано Kitsu API)"
+                            />
                         )}
                     </div>
-                </div>
+                </Card>
             </div>
         </div>
     );

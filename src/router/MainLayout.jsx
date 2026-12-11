@@ -1,7 +1,8 @@
 import { Suspense } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import Toggle from '../components/Toggle.jsx';
+import Toggle from '../components/common/Toggle.jsx';
 import { DEFAULT_AVATAR_URL } from '../constants/profileConstants.js';
+import { Button, Spinner } from '../design-system/index.js';
 import {
     useAuthStore,
     selectIsAuthenticated,
@@ -74,14 +75,14 @@ function AppHeader() {
                                 <span className="app-nav-username">{displayName}</span>
                             </NavLink>
 
-                            <button
-                                type="button"
-                                className="app-nav-auth-btn app-nav-logout-btn"
+                            <Button
+                                variant="danger-outline"
+                                size="sm"
                                 onClick={handleLogout}
                                 title="Вийти з особистого кабінету"
                             >
                                 Вийти
-                            </button>
+                            </Button>
                         </>
                     ) : (
                         <NavLink
@@ -108,7 +109,8 @@ export function MainLayout() {
                 <Suspense
                     fallback={
                         <div className="app-route-loading" role="status" aria-live="polite">
-                            Завантаження сторінки...
+                            <Spinner size="sm" variant="primary" decorative />
+                            <span>Завантаження сторінки...</span>
                         </div>
                     }
                 >

@@ -3,9 +3,6 @@ import { userLibraryService } from '../api/userLibraryService.js';
 import { mergeUserRatings } from '../store/index.js';
 import { extractRatingsMap } from '../utils/adapters.js';
 
-/**
- * Hydrates user anime ratings from the local backend library into the ratings store on mount.
- */
 export function useRatingsSync() {
     useEffect(() => {
         const controller = new AbortController();
@@ -17,9 +14,7 @@ export function useRatingsSync() {
                     mergeUserRatings(extractRatingsMap(items));
                 }
             })
-            .catch(() => {
-                // Non-fatal: keep ratings empty if local server is offline
-            });
+            .catch(() => {});
 
         return () => controller.abort();
     }, []);

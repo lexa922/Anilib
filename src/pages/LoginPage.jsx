@@ -4,9 +4,10 @@ import {
     loginUser,
     useProfileStore,
     selectUserProfile,
-    patchUserProfile
+    updateUserProfile
 } from '../store/index.js';
 import { ROUTES } from '../router/routes.js';
+import { Card, Badge, Button, Input, FormField } from '../design-system/index.js';
 import './LoginPage.css';
 
 export function LoginPage() {
@@ -27,7 +28,7 @@ export function LoginPage() {
         const trimmedName = name.trim();
         loginUser({ username: trimmedName });
         if (trimmedName && trimmedName !== profile.username) {
-            patchUserProfile({ username: trimmedName });
+            updateUserProfile({ username: trimmedName });
         }
         navigate(redirectTarget, { replace: true });
     };
@@ -56,9 +57,9 @@ export function LoginPage() {
 
     return (
         <div className="Login-page">
-            <div className="Login-card">
+            <Card variant="elevated" padding="lg" className="Login-card">
                 <div className="Login-header">
-                    <span className="Login-badge">🔒 Особистий кабінет</span>
+                    <Badge variant="primary" size="md" pill>🔒 Особистий кабінет</Badge>
                     <h2 className="Login-title">Вхід до AniLib</h2>
                     <p className="Login-subtitle">
                         Увійдіть, щоб відкрити особисту бібліотеку, обрані тайтли та персональну аналітику.
@@ -72,14 +73,11 @@ export function LoginPage() {
                 )}
 
                 <form className="Login-form" onSubmit={handleSubmit} noValidate>
-                    <div className="Login-field">
-                        <label htmlFor="login-username" className="Login-label">
-                            Ім'я користувача
-                        </label>
-                        <input
+                    <FormField label="Ім'я користувача" htmlFor="login-username" required>
+                        <Input
                             id="login-username"
                             type="text"
-                            className="Login-input"
+                            size="md"
                             value={username}
                             onChange={(e) => {
                                 setUsername(e.target.value);
@@ -87,18 +85,24 @@ export function LoginPage() {
                             }}
                             placeholder="Anime Fan"
                             autoComplete="username"
+                            autoCorrect="off"
+                            autoCapitalize="none"
+                            spellCheck={false}
                             maxLength={30}
                         />
-                    </div>
+                    </FormField>
 
-                    <div className="Login-field">
-                        <label htmlFor="login-password" className="Login-label">
-                            Пароль (демо)
-                        </label>
-                        <input
+                    <FormField
+                        label="Пароль (демо)"
+                        htmlFor="login-password"
+                        required
+                        error={error || undefined}
+                    >
+                        <Input
                             id="login-password"
                             type="password"
-                            className="Login-input"
+                            size="md"
+                            invalid={Boolean(error)}
                             value={password}
                             onChange={(e) => {
                                 setPassword(e.target.value);
@@ -107,37 +111,27 @@ export function LoginPage() {
                             placeholder="Мінімум 4 символи"
                             autoComplete="current-password"
                         />
-                    </div>
+                    </FormField>
 
-                    {error && (
-                        <div className="Login-error" role="alert">
-                            {error}
-                        </div>
-                    )}
-
-                    <button type="submit" className="Login-submit-btn">
+                    <Button type="submit" variant="primary" size="lg" fullWidth>
                         Увійти
-                    </button>
+                    </Button>
                 </form>
 
                 <div className="Login-divider">
                     <span>або</span>
                 </div>
 
-                <button
-                    type="button"
-                    className="Login-demo-btn"
-                    onClick={handleDemoLogin}
-                >
+                <Button variant="outline" size="md" fullWidth onClick={handleDemoLogin}>
                     Швидкий демо-вхід ({username.trim() || profile.username || 'Anime Fan'})
-                </button>
+                </Button>
 
                 <div className="Login-footer">
                     <Link to={ROUTES.HOME} className="Login-back-link">
                         ← Повернутися до каталогу
                     </Link>
                 </div>
-            </div>
+            </Card>
         </div>
     );
 }

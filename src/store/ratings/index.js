@@ -1,7 +1,7 @@
 export { useRatingsStore, INITIAL_RATINGS_STATE } from './ratingsStore.js';
 export {
     setUserRating,
-    resetUserRating,
+    deleteUserRating,
     mergeUserRatings
 } from './ratingsActions.js';
 export {

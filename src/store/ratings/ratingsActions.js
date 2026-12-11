@@ -16,7 +16,7 @@ export function setUserRating(animeId, score) {
     );
 }
 
-export function resetUserRating(animeId) {
+export function deleteUserRating(animeId) {
     if (!animeId) return;
     const key = String(animeId);
 
@@ -28,7 +28,7 @@ export function resetUserRating(animeId) {
             return { ratingsById: nextRatings };
         },
         undefined,
-        'ratings/resetUserRating'
+        'ratings/deleteUserRating'
     );
 }
 

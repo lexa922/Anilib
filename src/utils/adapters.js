@@ -73,11 +73,6 @@ export function normalizeAnime(rawItem) {
     };
 }
 
-/**
- * Converts a normalized anime entity into a compact snapshot for favorites storage.
- * @param {Object} anime
- * @returns {Object}
- */
 export function toCompactFavorite(anime) {
     return {
         id: String(anime.id),
@@ -94,11 +89,6 @@ export function toCompactFavorite(anime) {
     };
 }
 
-/**
- * Normalizes a raw API (snake_case) or cached profile object into camelCase domain format.
- * @param {Object|null|undefined} rawProfile
- * @returns {{ username: string, avatarUrl: string, bio: string, updatedAt: string|null }}
- */
 export function normalizeUserProfile(rawProfile) {
     if (!rawProfile || typeof rawProfile !== 'object') {
         return { ...DEFAULT_USER_PROFILE };
@@ -117,11 +107,6 @@ export function normalizeUserProfile(rawProfile) {
     };
 }
 
-/**
- * Converts frontend camelCase profile updates into the backend snake_case payload.
- * @param {{ username?: string, avatarUrl?: string, bio?: string }} profile
- * @returns {{ username: string, avatar_url: string, bio: string }}
- */
 export function toUserProfilePayload(profile = {}) {
     return {
         username: profile.username ?? '',
@@ -130,11 +115,6 @@ export function toUserProfilePayload(profile = {}) {
     };
 }
 
-/**
- * Extracts a `{ [animeId]: score }` map from raw library items returned by the API.
- * @param {Array<Object>} libraryItems
- * @returns {Record<string, number>}
- */
 export function extractRatingsMap(libraryItems = []) {
     if (!Array.isArray(libraryItems)) return {};
 

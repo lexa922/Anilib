@@ -1,0 +1,66 @@
+@layer components {
+  .ds-spinner-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ds-spinner {
+    display: inline-block;
+    border-style: solid;
+    border-radius: var(--radius-full);
+    animation: ds-spinner-rotate 0.65s linear infinite;
+    flex-shrink: 0;
+  }
+
+  .ds-spinner--xs {
+    width: var(--space-3-5);
+    height: var(--space-3-5);
+    border-width: 2px;
+  }
+
+  .ds-spinner--sm {
+    width: var(--space-4);
+    height: var(--space-4);
+    border-width: 2px;
+  }
+
+  .ds-spinner--md {
+    width: var(--space-6);
+    height: var(--space-6);
+    border-width: 2.5px;
+  }
+
+  .ds-spinner--lg {
+    width: var(--space-8);
+    height: var(--space-8);
+    border-width: 3px;
+  }
+
+  .ds-spinner--primary {
+    border-color: var(--color-border);
+    border-top-color: var(--color-primary);
+  }
+
+  .ds-spinner--neutral {
+    border-color: var(--color-border);
+    border-top-color: var(--color-text-secondary);
+  }
+
+  .ds-spinner--inverse {
+    border-color: rgba(255, 255, 255, 0.3);
+    border-top-color: var(--color-text-inverse);
+  }
+
+  @keyframes ds-spinner-rotate {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-spinner {
+      animation-duration: 1.6s;
+    }
+  }
+}

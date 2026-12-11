@@ -37,7 +37,7 @@ function openCacheDb() {
     });
 }
 
-export async function readCatalogCache(expectedStrategy = 'kitsu') {
+export async function getCatalogCache(expectedStrategy = 'kitsu') {
     const db = await openCacheDb();
     if (!db) return null;
 
@@ -64,7 +64,7 @@ export async function readCatalogCache(expectedStrategy = 'kitsu') {
                     return;
                 }
                 if (metaRecord.strategy && metaRecord.strategy !== expectedStrategy) {
-                    clearCatalogCache().finally(() => resolve(null));
+                    deleteCatalogCache().finally(() => resolve(null));
                     return;
                 }
                 if (Date.now() - (metaRecord.timestamp || 0) > CACHE_TTL_MS) {
@@ -96,7 +96,7 @@ export async function readCatalogCache(expectedStrategy = 'kitsu') {
     });
 }
 
-export async function appendCatalogItems(batchItems = [], meta = {}) {
+export async function updateCatalogCache(batchItems = [], meta = {}) {
     const db = await openCacheDb();
     if (!db) return;
 
@@ -144,7 +144,7 @@ export async function appendCatalogItems(batchItems = [], meta = {}) {
     });
 }
 
-export async function clearCatalogCache() {
+export async function deleteCatalogCache() {
     const db = await openCacheDb();
     if (!db) return;
 

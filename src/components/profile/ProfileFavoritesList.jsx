@@ -1,12 +1,13 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ANIME_STATUS_LABELS } from '../../constants/filterConstants.js';
+import { ANIME_STATUS_LABELS, getAnimeStatusVariant } from '../../constants/filterConstants.js';
 import {
     useFavoritesStore,
     selectFavoritesById,
-    clearFavorites
+    deleteAllFavorites
 } from '../../store/index.js';
 import { ROUTES, buildAnimeDetailPath } from '../../router/routes.js';
+import { Card, Badge, Button, Chip, EmptyState } from '../../design-system/index.js';
 import FavoriteButton from '../common/FavoriteButton.jsx';
 import './ProfileFavoritesList.css';
 
@@ -44,77 +45,66 @@ export function ProfileFavoritesList() {
             setConfirmClear(true);
             return;
         }
-        clearFavorites();
+        deleteAllFavorites();
         setConfirmClear(false);
     };
 
     return (
         <div className="Profile-favorites-section">
             <div className="Profile-favorites-header">
-                <h3 className="Profile-library-title">
+                <h3 className="Profile-favorites-title">
                     Обрані тайтли ({filteredItems.length})
                 </h3>
 
                 <div className="Profile-favorites-controls">
-                    <div className="Profile-library-filters">
+                    <div className="Profile-favorites-filters" role="group" aria-label="Фільтр обраних тайтлів">
                         {FAVORITE_STATUS_TABS.map((tab) => (
-                            <button
+                            <Chip
                                 key={tab.value}
-                                type="button"
-                                className={`Profile-filter-tab ${statusFilter === tab.value ? 'active' : ''}`}
+                                size="sm"
+                                selected={statusFilter === tab.value}
                                 onClick={() => setStatusFilter(tab.value)}
                             >
                                 {tab.label}
-                            </button>
+                            </Chip>
                         ))}
                     </div>
 
                     {favoriteItems.length > 0 && (
                         confirmClear ? (
                             <div className="Fav-clear-confirm-row">
-                                <button
-                                    type="button"
-                                    className="Fav-clear-btn confirm"
-                                    onClick={handleClearAll}
-                                >
+                                <Button variant="danger" size="sm" onClick={handleClearAll}>
                                     Підтвердити очищення
-                                </button>
-                                <button
-                                    type="button"
-                                    className="Item-view-btn"
-                                    onClick={() => setConfirmClear(false)}
-                                >
+                                </Button>
+                                <Button variant="secondary" size="sm" onClick={() => setConfirmClear(false)}>
                                     Скасувати
-                                </button>
+                                </Button>
                             </div>
                         ) : (
-                            <button
-                                type="button"
-                                className="Fav-clear-btn"
-                                onClick={handleClearAll}
-                            >
+                            <Button variant="danger-outline" size="sm" onClick={handleClearAll}>
                                 Очистити обране
-                            </button>
+                            </Button>
                         )
                     )}
                 </div>
             </div>
 
             {filteredItems.length === 0 ? (
-                <div className="Profile-library-empty">
-                    <span className="Empty-icon">♥</span>
-                    <h4>
-                        {favoriteItems.length === 0
+                <EmptyState
+                    variant="dashed"
+                    icon="♥"
+                    title={
+                        favoriteItems.length === 0
                             ? 'Список обраного порожній'
-                            : 'У цій категорії немає обраних тайтлів'}
-                    </h4>
-                    <p>
-                        Натискайте на іконку сердечка на картках у каталозі або на сторінці деталей, щоб додати улюблені аніме сюди.
-                    </p>
-                    <Link to={ROUTES.HOME} className="Profile-go-catalog-btn">
-                        Перейти до каталогу аніме
-                    </Link>
-                </div>
+                            : 'У цій категорії немає обраних тайтлів'
+                    }
+                    description="Натискайте на іконку сердечка на картках у каталозі або на сторінці деталей, щоб додати улюблені аніме сюди."
+                    actions={
+                        <Button as={Link} to={ROUTES.HOME} variant="primary" size="md">
+                            Перейти до каталогу аніме
+                        </Button>
+                    }
+                />
             ) : (
                 <div className="Profile-favorites-list">
                     {filteredItems.map((anime) => {
@@ -128,7 +118,7 @@ export function ProfileFavoritesList() {
                             : [];
 
                         return (
-                            <div key={anime.id} className="Profile-favorite-item">
+                            <Card key={anime.id} as="article" variant="default" padding="sm" className="Profile-favorite-item">
                                 <div className="Fav-item-left">
                                     {anime.poster ? (
                                         <img
@@ -137,45 +127,50 @@ export function ProfileFavoritesList() {
                                             className="Fav-item-poster"
                                         />
                                     ) : (
-                                        <div className="Fav-item-poster placeholder">🎬</div>
+                                        <div className="Fav-item-poster placeholder" aria-hidden="true">🎬</div>
                                     )}
 
-                                    <div className="Item-main-info">
-                                        <Link to={buildAnimeDetailPath(anime.id)} className="Item-title-link">
+                                    <div className="Fav-item-info">
+                                        <Link to={buildAnimeDetailPath(anime.id)} className="Fav-item-title-link">
                                             {anime.title}
                                         </Link>
-                                        <div className="Item-meta-row">
+                                        <div className="Fav-item-meta-row">
                                             {Boolean(anime.score) && (
-                                                <span className="Fav-item-score">★ {anime.score}</span>
+                                                <Badge variant="primary" size="sm">★ {anime.score}</Badge>
                                             )}
                                             {Boolean(anime.year) && (
-                                                <span className="Fav-item-year">{anime.year}</span>
+                                                <Badge variant="neutral" size="sm">{anime.year}</Badge>
                                             )}
                                             {Boolean(statusText) && (
-                                                <span className={`Item-status-badge status-${normStatus}`}>
+                                                <Badge variant={getAnimeStatusVariant(normStatus)} size="sm" dot>
                                                     {statusText}
-                                                </span>
+                                                </Badge>
                                             )}
                                         </div>
                                         {genres.length > 0 && (
                                             <div className="Fav-item-genres">
                                                 {genres.map((name) => (
-                                                    <span key={name} className="Fav-item-genre-tag">
+                                                    <Badge key={name} variant="neutral" size="sm">
                                                         {name}
-                                                    </span>
+                                                    </Badge>
                                                 ))}
                                             </div>
                                         )}
                                     </div>
                                 </div>
 
-                                <div className="Item-actions">
-                                    <Link to={buildAnimeDetailPath(anime.id)} className="Item-view-btn">
+                                <div className="Fav-item-actions">
+                                    <Button
+                                        as={Link}
+                                        to={buildAnimeDetailPath(anime.id)}
+                                        variant="outline"
+                                        size="sm"
+                                    >
                                         Деталі →
-                                    </Link>
+                                    </Button>
                                     <FavoriteButton anime={anime} variant="icon" />
                                 </div>
-                            </div>
+                            </Card>
                         );
                     })}
                 </div>

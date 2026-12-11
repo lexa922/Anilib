@@ -25,10 +25,10 @@ export function toggleFavorite(anime) {
     );
 }
 
-export function clearFavorites() {
+export function deleteAllFavorites() {
     useFavoritesStore.setState(
         { favoritesById: {} },
         undefined,
-        'favorites/clear'
+        'favorites/deleteAll'
     );
 }

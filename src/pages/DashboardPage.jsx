@@ -1,10 +1,10 @@
 import { useState, useMemo } from 'react';
-import CardSection from '../components/CardSection.jsx';
+import CardSection from '../components/dashboard/CardSection.jsx';
 import AnalyticsChartSection from '../components/charts/AnalyticsChartSection.jsx';
-import AnimeSection from '../components/AnimeSection.jsx';
-import DashboardSkeleton from '../components/DashboardSkeleton.jsx';
-import ErrorBoundary from '../components/ErrorBoundary.jsx';
-import ErrorDisplay from '../components/ErrorDisplay.jsx';
+import AnimeSection from '../components/catalog/AnimeSection.jsx';
+import DashboardSkeleton from '../components/dashboard/DashboardSkeleton.jsx';
+import ErrorBoundary from '../components/common/ErrorBoundary.jsx';
+import ErrorDisplay from '../components/common/ErrorDisplay.jsx';
 import { useAnimeQuery, useDebounce, useGlobalCatalogCache } from '../hooks/index.js';
 import { filterAnimeList } from '../services/animeFiltering.js';
 import { isValidYearString, validateYears } from '../constants/filterConstants.js';

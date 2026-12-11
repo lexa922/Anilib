@@ -1,4 +1,5 @@
 import { LIBRARY_STATUS_SERIES } from '../../utils/profileAnalytics.js';
+import { Card } from '../../design-system/index.js';
 import './ProfileChartTooltips.css';
 
 export function ProfileStatusTooltip({ active, payload, label }) {
@@ -9,7 +10,7 @@ export function ProfileStatusTooltip({ active, payload, label }) {
     const total = payload.reduce((acc, entry) => acc + (Number(entry.value) || 0), 0);
 
     return (
-        <div className="Profile-chart-tooltip">
+        <Card variant="elevated" padding="sm" className="Profile-chart-tooltip">
             <div className="Profile-chart-tooltip-label">{label}</div>
             <div className="Profile-chart-tooltip-rows">
                 {payload.map((entry) => (
@@ -29,7 +30,7 @@ export function ProfileStatusTooltip({ active, payload, label }) {
                     </div>
                 )}
             </div>
-        </div>
+        </Card>
     );
 }
 
@@ -41,7 +42,7 @@ export function ProfileGenreStatusTooltip({ active, payload, label, isRelative }
     const row = payload[0]?.payload || {};
 
     return (
-        <div className="Profile-chart-tooltip">
+        <Card variant="elevated" padding="sm" className="Profile-chart-tooltip">
             <div className="Profile-chart-tooltip-label">
                 {label} <span className="Profile-chart-tooltip-count">({row.total || 0} шт.)</span>
             </div>
@@ -63,7 +64,7 @@ export function ProfileGenreStatusTooltip({ active, payload, label, isRelative }
                     );
                 })}
             </div>
-        </div>
+        </Card>
     );
 }
 
@@ -77,16 +78,16 @@ export function ProfileCritiqueTooltip({ active, payload, label }) {
     const deltaText = delta > 0 ? `+${delta}` : String(delta);
 
     return (
-        <div className="Profile-chart-tooltip">
+        <Card variant="elevated" padding="sm" className="Profile-chart-tooltip">
             <div className="Profile-chart-tooltip-label">{row.fullTitle || label}</div>
             <div className="Profile-chart-tooltip-rows">
                 <div className="Profile-chart-tooltip-row">
-                    <span className="Profile-chart-tooltip-dot" style={{ backgroundColor: 'var(--accent-color)' }} />
+                    <span className="Profile-chart-tooltip-dot" style={{ backgroundColor: 'var(--color-primary)' }} />
                     <span className="Profile-chart-tooltip-name">Ваша оцінка:</span>
                     <span className="Profile-chart-tooltip-val">{row.userScore} / 10</span>
                 </div>
                 <div className="Profile-chart-tooltip-row">
-                    <span className="Profile-chart-tooltip-dot" style={{ backgroundColor: 'var(--chart-secondary)' }} />
+                    <span className="Profile-chart-tooltip-dot" style={{ backgroundColor: 'var(--color-secondary)' }} />
                     <span className="Profile-chart-tooltip-name">Глобальна Kitsu:</span>
                     <span className="Profile-chart-tooltip-val">{row.kitsuScore} / 10</span>
                 </div>
@@ -95,6 +96,6 @@ export function ProfileCritiqueTooltip({ active, payload, label }) {
                     <strong>{deltaText}</strong>
                 </div>
             </div>
-        </div>
+        </Card>
     );
 }

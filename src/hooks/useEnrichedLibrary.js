@@ -119,7 +119,7 @@ export function useEnrichedLibrary(libraryItems = []) {
                                 try {
                                     await userLibraryService.updateLibraryMetadata(animeId, meta, controller.signal);
                                 } catch {
-                                    // Non-fatal if metadata cache update fails
+                                    return [animeId, meta];
                                 }
                                 return [animeId, meta];
                             } catch (err) {

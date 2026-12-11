@@ -1,20 +1,22 @@
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../router/routes.js';
+import { Button, EmptyState } from '../design-system/index.js';
 import './NotFoundPage.css';
 
 export function NotFoundPage() {
     return (
         <div className="NotFound-page">
-            <div className="NotFound-card">
-                <span className="NotFound-badge">404</span>
-                <h1 className="NotFound-title">Сторінку не знайдено</h1>
-                <p className="NotFound-desc">
-                    Сторінка, яку ви шукаєте, не існує, була переміщена або видалена.
-                </p>
-                <Link to={ROUTES.HOME} className="NotFound-btn">
-                    ← Повернутися до каталогу
-                </Link>
-            </div>
+            <EmptyState
+                badge="404"
+                title="Сторінку не знайдено"
+                description="Сторінка, яку ви шукаєте, не існує, була переміщена або видалена."
+                className="NotFound-card"
+                actions={
+                    <Button as={Link} to={ROUTES.HOME} variant="primary" size="md">
+                        ← Повернутися до каталогу
+                    </Button>
+                }
+            />
         </div>
     );
 }

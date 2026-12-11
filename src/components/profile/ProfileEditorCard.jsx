@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useProfileStore, selectUserProfile } from '../../store/index.js';
-import { useFeedback, useSaveUserProfile } from '../../hooks/index.js';
+import { useFeedback, useUpdateUserProfile } from '../../hooks/index.js';
+import { Card, Badge, Button, Input, FormField } from '../../design-system/index.js';
 import './ProfileEditorCard.css';
 
 const AVATAR_PRESETS = [
@@ -14,7 +15,7 @@ const AVATAR_PRESETS = [
 
 export function ProfileEditorCard() {
     const profile = useProfileStore(selectUserProfile);
-    const { saveProfile, isSaving } = useSaveUserProfile();
+    const { updateProfile, isUpdating } = useUpdateUserProfile();
 
     const [prevProfile, setPrevProfile] = useState(profile);
     const [username, setUsername] = useState(profile.username || '');
@@ -32,7 +33,7 @@ export function ProfileEditorCard() {
         }
     }
 
-    const handleSaveProfile = async (e) => {
+    const handleUpdateProfile = async (e) => {
         e.preventDefault();
         const trimmedName = username.trim();
         if (!trimmedName) {
@@ -41,7 +42,7 @@ export function ProfileEditorCard() {
         }
 
         try {
-            await saveProfile({
+            await updateProfile({
                 username: trimmedName,
                 avatarUrl: avatarUrl.trim(),
                 bio: bio.trim()
@@ -58,7 +59,7 @@ export function ProfileEditorCard() {
     };
 
     return (
-        <div className="Profile-user-card">
+        <Card as="aside" variant="surface" padding="md" className="Profile-user-card">
             <div className="Profile-avatar-preview-wrap">
                 <img
                     src={avatarUrl || profile.avatarUrl || AVATAR_PRESETS[0].url}
@@ -74,17 +75,14 @@ export function ProfileEditorCard() {
                 </div>
             </div>
 
-            <form className="Profile-form" onSubmit={handleSaveProfile}>
+            <form className="Profile-form" onSubmit={handleUpdateProfile}>
                 <h3 className="Profile-section-title">Налаштування профілю</h3>
 
-                <div className="Profile-field">
-                    <label htmlFor="profile-username" className="Profile-label">
-                        Ім'я користувача:
-                    </label>
-                    <input
+                <FormField label="Ім'я користувача:" htmlFor="profile-username" required>
+                    <Input
                         id="profile-username"
                         type="text"
-                        className="Profile-input"
+                        size="md"
                         value={username}
                         onChange={(e) => {
                             setUsername(e.target.value);
@@ -92,58 +90,56 @@ export function ProfileEditorCard() {
                         }}
                         placeholder="Ваш нікнейм..."
                         maxLength={30}
-                        disabled={isSaving}
+                        disabled={isUpdating}
                     />
-                </div>
+                </FormField>
 
-                <div className="Profile-field">
-                    <label className="Profile-label">
-                        Оберіть аватарку з пресетів:
-                    </label>
+                <FormField label="Оберіть аватарку з пресетів:">
                     <div className="Profile-presets-list">
                         {AVATAR_PRESETS.map((preset) => (
-                            <button
-                                type="button"
+                            <Button
                                 key={preset.url}
-                                className={`Profile-preset-btn ${avatarUrl === preset.url ? 'active' : ''}`}
+                                variant="outline"
+                                size="sm"
+                                active={avatarUrl === preset.url}
+                                className="Profile-preset-btn"
                                 onClick={() => {
                                     setAvatarUrl(preset.url);
                                     setIsDirty(true);
                                 }}
                                 title={preset.label}
+                                aria-pressed={avatarUrl === preset.url}
                             >
                                 <img src={preset.url} alt={preset.label} />
-                            </button>
+                            </Button>
                         ))}
                     </div>
-                </div>
+                </FormField>
 
-                <div className="Profile-field">
-                    <label htmlFor="profile-avatar-url" className="Profile-label">
-                        Або вкажіть пряме посилання на аватарку (URL):
-                    </label>
-                    <input
+                <FormField label="Або вкажіть пряме посилання на аватарку (URL):" htmlFor="profile-avatar-url">
+                    <Input
                         id="profile-avatar-url"
                         type="url"
-                        className="Profile-input"
+                        size="md"
                         value={avatarUrl}
                         onChange={(e) => {
                             setAvatarUrl(e.target.value);
                             setIsDirty(true);
                         }}
                         placeholder="https://example.com/avatar.jpg"
-                        disabled={isSaving}
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        disabled={isUpdating}
                     />
-                </div>
+                </FormField>
 
-                <div className="Profile-field">
-                    <label htmlFor="profile-bio" className="Profile-label">
-                        Про себе / Статус:
-                    </label>
-                    <textarea
+                <FormField label="Про себе / Статус:" htmlFor="profile-bio">
+                    <Input
                         id="profile-bio"
-                        className="Profile-textarea"
-                        rows="3"
+                        multiline
+                        rows={3}
+                        size="md"
                         value={bio}
                         onChange={(e) => {
                             setBio(e.target.value);
@@ -151,25 +147,32 @@ export function ProfileEditorCard() {
                         }}
                         placeholder="Розкажіть про свої улюблені жанри чи тайтли..."
                         maxLength={200}
-                        disabled={isSaving}
+                        disabled={isUpdating}
                     />
-                </div>
+                </FormField>
 
-                <button
+                <Button
                     type="submit"
-                    className="Profile-save-btn"
-                    disabled={isSaving}
+                    variant="primary"
+                    size="md"
+                    fullWidth
+                    loading={isUpdating}
                 >
-                    {isSaving ? 'Збереження...' : 'Зберегти профіль'}
-                </button>
+                    {isUpdating ? 'Збереження...' : 'Зберегти профіль'}
+                </Button>
 
                 {saveFeedback && (
-                    <div className={`Profile-feedback ${saveFeedback.isError ? 'error' : 'success'}`}>
+                    <Badge
+                        variant={saveFeedback.isError ? 'danger' : 'success'}
+                        size="md"
+                        className="Profile-feedback-badge"
+                        role="status"
+                    >
                         {saveFeedback.message}
-                    </div>
+                    </Badge>
                 )}
             </form>
-        </div>
+        </Card>
     );
 }
 

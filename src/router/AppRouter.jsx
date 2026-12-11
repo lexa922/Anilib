@@ -5,14 +5,14 @@ import ProtectedRoute from './ProtectedRoute.jsx';
 import PublicOnlyRoute from './PublicOnlyRoute.jsx';
 import ScrollToTop from './ScrollToTop.jsx';
 import { ROUTES, isValidAnimeId } from './routes.js';
+import ProfileLibraryList from '../components/profile/ProfileLibraryList.jsx';
+import ProfileFavoritesList from '../components/profile/ProfileFavoritesList.jsx';
 
 const DashboardPage = lazy(() => import('../pages/DashboardPage.jsx'));
 const AnimeDetailPage = lazy(() => import('../pages/AnimeDetailPage.jsx'));
 const ProfilePage = lazy(() => import('../pages/ProfilePage.jsx'));
 const LoginPage = lazy(() => import('../pages/LoginPage.jsx'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage.jsx'));
-const ProfileLibraryList = lazy(() => import('../components/profile/ProfileLibraryList.jsx'));
-const ProfileFavoritesList = lazy(() => import('../components/profile/ProfileFavoritesList.jsx'));
 
 function ValidatedAnimeDetailRoute() {
     const { id } = useParams();

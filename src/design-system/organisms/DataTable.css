@@ -1,0 +1,182 @@
+@layer components {
+  .ds-table-card {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .ds-table-loading {
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: 14rem;
+    width: 100%;
+  }
+
+  .ds-table-loading-text {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .ds-table-wrapper {
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: min(42rem, 75vh);
+    container-type: inline-size;
+  }
+
+  .ds-table-wrapper:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
+  .ds-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+  }
+
+  .ds-table-caption {
+    padding-block: var(--space-3);
+    padding-inline: var(--space-4);
+    text-align: start;
+    font-size: var(--text-base);
+    font-weight: var(--font-bold);
+    color: var(--color-text);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .ds-table thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+  }
+
+  .ds-table thead th {
+    background-color: var(--color-surface-subtle);
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+    font-weight: var(--font-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: start;
+    padding-block: var(--space-3);
+    padding-inline: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    white-space: nowrap;
+  }
+
+  .ds-table tbody th,
+  .ds-table tbody td {
+    padding-block: var(--space-3);
+    padding-inline: var(--space-4);
+    border-bottom: 1px solid var(--color-border-subtle);
+    vertical-align: middle;
+    background-color: var(--color-surface);
+  }
+
+  .ds-table--compact tbody th,
+  .ds-table--compact tbody td {
+    padding-block: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
+  .ds-table tbody tr:last-child th,
+  .ds-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .ds-table--striped tbody tr:nth-child(even) th,
+  .ds-table--striped tbody tr:nth-child(even) td {
+    background-color: var(--color-surface-card);
+  }
+
+  .ds-table tbody tr:hover th,
+  .ds-table tbody tr:hover td {
+    background-color: var(--color-primary-soft);
+  }
+
+  .ds-table--clickable tbody tr {
+    cursor: pointer;
+  }
+
+  .ds-table-row-header {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: var(--z-raised);
+    font-weight: var(--font-semibold);
+    text-align: start;
+  }
+
+  .ds-table-align-left {
+    text-align: start;
+  }
+
+  .ds-table-align-center {
+    text-align: center;
+  }
+
+  .ds-table-align-right {
+    text-align: end;
+  }
+
+  @container (width < 600px) {
+    .ds-table,
+    .ds-table thead,
+    .ds-table tbody,
+    .ds-table tr,
+    .ds-table th,
+    .ds-table td {
+      display: block;
+    }
+
+    .ds-table thead {
+      display: none;
+    }
+
+    .ds-table tbody {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-3);
+    }
+
+    .ds-table tbody tr {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background-color: var(--color-surface-card);
+    }
+
+    .ds-table tbody th.ds-table-row-header {
+      position: sticky;
+      inset-block-start: 0;
+      inset-inline-start: auto;
+      z-index: var(--z-raised);
+      background-color: var(--color-surface-subtle);
+      border-bottom: 1px solid var(--color-border);
+      padding-block: var(--space-2-5);
+      padding-inline: var(--space-3-5);
+    }
+
+    .ds-table tbody td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+      text-align: end;
+      padding-block: var(--space-2);
+      padding-inline: var(--space-3-5);
+    }
+
+    .ds-table tbody td::before {
+      content: attr(data-label) ': ';
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-muted);
+      text-align: start;
+      flex-shrink: 0;
+    }
+  }
+}
