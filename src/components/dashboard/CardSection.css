@@ -1,0 +1,11 @@
+.Card-section-container {
+    margin-bottom: var(--space-6);
+}
+
+.Card-section {
+    display: flex;
+    gap: var(--space-5);
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}

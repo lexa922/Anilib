@@ -10,7 +10,19 @@ import {
     buildUserVsKitsuComparison,
     summarizeUserCritique
 } from '../../utils/profileAnalytics.js';
-import { useDashboardStore, selectProfileChartType } from '../../store/index.js';
+import {
+    useChartsStore,
+    selectProfileChartType,
+    setProfileChartType
+} from '../../store/index.js';
+import { ROUTES } from '../../router/routes.js';
+import {
+    SectionCard,
+    Chip,
+    Badge,
+    Button,
+    EmptyState
+} from '../../design-system/index.js';
 import ChartTypeSwitcher from '../charts/ChartTypeSwitcher.jsx';
 import AnimeChart from '../charts/AnimeChart.jsx';
 import {
@@ -28,8 +40,7 @@ const ANALYTICS_MODES = [
 ];
 
 export function ProfileAnalyticsSection({ libraryItems = [], isEnriching = false }) {
-    const profileChartType = useDashboardStore(selectProfileChartType);
-    const setProfileChartType = useDashboardStore((state) => state.setProfileChartType);
+    const profileChartType = useChartsStore(selectProfileChartType);
 
     const [activeMode, setActiveMode] = useState('critique');
     const [timeframe, setTimeframe] = useState('all');
@@ -92,7 +103,7 @@ export function ProfileAnalyticsSection({ libraryItems = [], isEnriching = false
                         dataKey: 'userScore',
                         name: 'Ваша оцінка',
                         yAxisId: 'left',
-                        color: 'var(--accent-color)',
+                        color: 'var(--color-primary)',
                         kind: 'bar',
                         maxBarSize: 32
                     },
@@ -100,7 +111,7 @@ export function ProfileAnalyticsSection({ libraryItems = [], isEnriching = false
                         dataKey: 'kitsuScore',
                         name: 'Глобальна Kitsu',
                         yAxisId: 'left',
-                        color: 'var(--chart-secondary)',
+                        color: 'var(--color-secondary)',
                         kind: 'bar',
                         maxBarSize: 32
                     }
@@ -124,7 +135,7 @@ export function ProfileAnalyticsSection({ libraryItems = [], isEnriching = false
                         dataKey: genreMetric,
                         name: genreMetric === 'episodes' ? 'Переглянуто серій' : 'Кількість тайтлів',
                         yAxisId: 'left',
-                        color: 'var(--chart-secondary)',
+                        color: 'var(--color-secondary)',
                         kind: 'bar',
                         unit: genreMetric === 'episodes' ? ' сер.' : ' шт.'
                     },
@@ -132,7 +143,7 @@ export function ProfileAnalyticsSection({ libraryItems = [], isEnriching = false
                         dataKey: 'avgUserScore',
                         name: 'Середня ваша оцінка',
                         yAxisId: 'right',
-                        color: 'var(--accent-color)',
+                        color: 'var(--color-primary)',
                         kind: 'line',
                         unit: ' / 10'
                     }
@@ -208,29 +219,33 @@ export function ProfileAnalyticsSection({ libraryItems = [], isEnriching = false
     const renderBody = () => {
         if (libraryItems.length === 0) {
             return (
-                <div className="Profile-analytics-empty">
-                    <span className="Profile-analytics-empty-icon" aria-hidden="true">📊</span>
-                    <p>Додайте тайтли до своєї бібліотеки, щоб побачити персоналізовану аналітику перегляду.</p>
-                    <Link to="/" className="Profile-go-catalog-btn">
-                        Перейти до каталогу аніме
-                    </Link>
-                </div>
+                <EmptyState
+                    variant="dashed"
+                    icon="📊"
+                    title="Аналітика ще порожня"
+                    description="Додайте тайтли до своєї бібліотеки, щоб побачити персоналізовану аналітику перегляду."
+                    actions={
+                        <Button as={Link} to={ROUTES.HOME} variant="primary" size="md">
+                            Перейти до каталогу аніме
+                        </Button>
+                    }
+                />
             );
         }
 
         if (timeframeFiltered.length === 0) {
             return (
-                <div className="Profile-analytics-empty">
-                    <span className="Profile-analytics-empty-icon" aria-hidden="true">🕒</span>
-                    <p>За обраний період змін у бібліотеці не знайдено.</p>
-                    <button
-                        type="button"
-                        className="Profile-analytics-reset-btn"
-                        onClick={() => setTimeframe('all')}
-                    >
-                        Показати за весь час
-                    </button>
-                </div>
+                <EmptyState
+                    variant="dashed"
+                    icon="🕒"
+                    title="За обраний період змін не знайдено"
+                    description="Спробуйте обрати ширший часовий інтервал."
+                    actions={
+                        <Button variant="outline" size="sm" onClick={() => setTimeframe('all')}>
+                            Показати за весь час
+                        </Button>
+                    }
+                />
             );
         }
 
@@ -238,18 +253,18 @@ export function ProfileAnalyticsSection({ libraryItems = [], isEnriching = false
             <>
                 {activeMode === 'critique' && critiqueData.length > 0 && (
                     <div className="Profile-critique-summary">
-                        <span className="Critique-badge">
+                        <Badge variant="neutral" size="md">
                             Середній зсув: <strong>{avgDeltaSign}</strong>
-                        </span>
-                        <span className="Critique-badge positive">
+                        </Badge>
+                        <Badge variant="success" size="md">
                             Вище за Kitsu: <strong>{critiqueSummary.overratedCount}</strong>
-                        </span>
-                        <span className="Critique-badge neutral">
+                        </Badge>
+                        <Badge variant="info" size="md">
                             Збігаються (±0.25): <strong>{critiqueSummary.alignedCount}</strong>
-                        </span>
-                        <span className="Critique-badge negative">
+                        </Badge>
+                        <Badge variant="danger" size="md">
                             Жорсткіше за Kitsu: <strong>{critiqueSummary.underratedCount}</strong>
-                        </span>
+                        </Badge>
                     </div>
                 )}
 
@@ -272,106 +287,107 @@ export function ProfileAnalyticsSection({ libraryItems = [], isEnriching = false
     };
 
     return (
-        <section className="Profile-analytics-box" aria-label="Персональна аналітика перегляду">
-            <div className="Profile-analytics-header">
-                <div className="Profile-analytics-title-wrap">
-                    <h3 className="Profile-analytics-title">Персональна аналітика перегляду</h3>
-                    <span className="Profile-analytics-sub">
-                        Записів у періоді: <strong>{timeframeFiltered.length}</strong> з {libraryItems.length}
-                        {isEnriching ? ' • оновлення метаданих...' : ''}
-                    </span>
+        <SectionCard
+            title="Персональна аналітика перегляду"
+            subtitle={
+                <>
+                    Записів у періоді: <strong>{timeframeFiltered.length}</strong> з {libraryItems.length}
+                    {isEnriching ? ' • оновлення метаданих...' : ''}
+                </>
+            }
+            headerActions={
+                <div className="Profile-timeframe-pills" role="group" aria-label="Часові рамки">
+                    {PROFILE_TIMEFRAME_OPTIONS.map((opt) => (
+                        <Chip
+                            key={opt.value}
+                            size="sm"
+                            selected={timeframe === opt.value}
+                            onClick={() => setTimeframe(opt.value)}
+                        >
+                            {opt.label}
+                        </Chip>
+                    ))}
                 </div>
-
-                <div className="Profile-analytics-controls">
-                    <div className="Profile-timeframe-pills" role="group" aria-label="Часові рамки">
-                        {PROFILE_TIMEFRAME_OPTIONS.map((opt) => (
-                            <button
-                                key={opt.value}
-                                type="button"
-                                className={`Profile-timeframe-btn ${timeframe === opt.value ? 'active' : ''}`}
-                                onClick={() => setTimeframe(opt.value)}
-                                aria-pressed={timeframe === opt.value}
-                            >
-                                {opt.label}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
+            }
+        >
             <div className="Profile-analytics-toolbar">
                 <div className="Profile-mode-tabs" role="group" aria-label="Режим аналітики">
                     {ANALYTICS_MODES.map((mode) => (
-                        <button
+                        <Chip
                             key={mode.value}
-                            type="button"
-                            className={`Profile-mode-tab ${activeMode === mode.value ? 'active' : ''}`}
+                            size="sm"
+                            selected={activeMode === mode.value}
                             onClick={() => setActiveMode(mode.value)}
-                            aria-pressed={activeMode === mode.value}
                         >
                             {mode.label}
-                        </button>
+                        </Chip>
                     ))}
                 </div>
 
                 <div className="Profile-analytics-subcontrols">
                     {activeMode === 'genres' && (
                         <div className="Profile-subswitch" role="group" aria-label="Метрика жанрів">
-                            <button
-                                type="button"
-                                className={`Profile-subswitch-btn ${genreMetric === 'count' ? 'active' : ''}`}
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                active={genreMetric === 'count'}
                                 onClick={() => setGenreMetric('count')}
                             >
                                 Тайтли
-                            </button>
-                            <button
-                                type="button"
-                                className={`Profile-subswitch-btn ${genreMetric === 'episodes' ? 'active' : ''}`}
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                active={genreMetric === 'episodes'}
                                 onClick={() => setGenreMetric('episodes')}
                             >
                                 Серії
-                            </button>
+                            </Button>
                         </div>
                     )}
 
                     {activeMode === 'timeline' && (
                         <div className="Profile-subswitch" role="group" aria-label="Фільтр статусу динаміки">
-                            <button
-                                type="button"
-                                className={`Profile-subswitch-btn ${timelineStatus === 'all' ? 'active' : ''}`}
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                active={timelineStatus === 'all'}
                                 onClick={() => setTimelineStatus('all')}
                             >
                                 Всі
-                            </button>
+                            </Button>
                             {LIBRARY_STATUS_SERIES.map((series) => (
-                                <button
+                                <Button
                                     key={series.key}
-                                    type="button"
-                                    className={`Profile-subswitch-btn ${timelineStatus === series.key ? 'active' : ''}`}
+                                    variant="ghost"
+                                    size="sm"
+                                    active={timelineStatus === series.key}
                                     onClick={() => setTimelineStatus(series.key)}
                                 >
                                     {series.label}
-                                </button>
+                                </Button>
                             ))}
                         </div>
                     )}
 
                     {activeMode === 'genreStatus' && (
                         <div className="Profile-subswitch" role="group" aria-label="Режим порівняння статусів">
-                            <button
-                                type="button"
-                                className={`Profile-subswitch-btn ${isRelativeMode ? 'active' : ''}`}
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                active={isRelativeMode}
                                 onClick={() => setIsRelativeMode(true)}
                             >
                                 Відносно (%)
-                            </button>
-                            <button
-                                type="button"
-                                className={`Profile-subswitch-btn ${!isRelativeMode ? 'active' : ''}`}
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                active={!isRelativeMode}
                                 onClick={() => setIsRelativeMode(false)}
                             >
                                 Кількість (шт.)
-                            </button>
+                            </Button>
                         </div>
                     )}
 
@@ -384,7 +400,7 @@ export function ProfileAnalyticsSection({ libraryItems = [], isEnriching = false
             </div>
 
             {renderBody()}
-        </section>
+        </SectionCard>
     );
 }
 

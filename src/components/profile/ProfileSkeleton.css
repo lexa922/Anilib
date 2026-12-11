@@ -1,1 +1,75 @@
+.Profile-skeleton-layout {
+    display: flex;
+    gap: var(--space-6);
+    align-items: flex-start;
+}
 
+.Profile-skeleton-user-card {
+    width: 21rem;
+    flex-shrink: 0;
+    gap: var(--space-4);
+}
+
+.Skeleton-avatar-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3-5);
+}
+
+.Skeleton-user-lines {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.Skeleton-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.Skeleton-presets-row {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.Profile-skeleton-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+}
+
+.Profile-skeleton-box {
+    gap: var(--space-4);
+}
+
+.Skeleton-kpis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--space-4);
+}
+
+.Skeleton-tabs-row {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.Skeleton-library-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+@media (max-width: 960px) {
+    .Profile-skeleton-layout {
+        flex-direction: column;
+    }
+
+    .Profile-skeleton-user-card,
+    .Profile-skeleton-content {
+        width: 100%;
+    }
+}

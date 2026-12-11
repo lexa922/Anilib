@@ -1,50 +1,21 @@
 .Chart-type-switcher {
     display: inline-flex;
     align-items: center;
-    padding: 0.2rem;
-    background-color: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    gap: 0.2rem;
+    padding: var(--space-0-5);
+    background-color: var(--color-surface-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    gap: var(--space-0-5);
 }
 
 .Chart-type-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.38rem 0.7rem;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--text-secondary);
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.18s ease;
-    white-space: nowrap;
-    font-family: inherit;
-}
-
-.Chart-type-btn:hover:not(:disabled) {
-    color: var(--text-primary);
-    background-color: var(--bg-surface);
-}
-
-.Chart-type-btn.active {
-    background-color: var(--accent-color);
-    border-color: var(--accent-hover);
-    color: #ffffff;
-    box-shadow: var(--shadow-sm);
-}
-
-.Chart-type-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    padding-inline: var(--space-2-5);
+    font-size: var(--text-xs);
 }
 
 .Chart-type-btn-icon {
-    width: 15px;
-    height: 15px;
+    width: 0.9375rem;
+    height: 0.9375rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;

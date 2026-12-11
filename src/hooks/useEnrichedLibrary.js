@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { animeApiClient } from '../services/index.js';
 import { userLibraryService } from '../api/userLibraryService.js';
 import { useGlobalCatalogCache } from './useGlobalCatalogCache.js';
-import { useDashboardStore, selectFavorites } from '../store/index.js';
+import { useFavoritesStore, selectFavoritesById } from '../store/index.js';
 
 function parseScoreNum(val) {
     if (val === null || val === undefined || val === '') return null;
@@ -12,7 +12,7 @@ function parseScoreNum(val) {
 
 export function useEnrichedLibrary(libraryItems = []) {
     const { itemsById: catalogItemsById } = useGlobalCatalogCache();
-    const favorites = useDashboardStore(selectFavorites);
+    const favorites = useFavoritesStore(selectFavoritesById);
 
     const [extraMetadata, setExtraMetadata] = useState({});
     const [isEnriching, setIsEnriching] = useState(false);
@@ -119,7 +119,7 @@ export function useEnrichedLibrary(libraryItems = []) {
                                 try {
                                     await userLibraryService.updateLibraryMetadata(animeId, meta, controller.signal);
                                 } catch {
-                                    // Non-fatal if metadata cache update fails
+                                    return [animeId, meta];
                                 }
                                 return [animeId, meta];
                             } catch (err) {

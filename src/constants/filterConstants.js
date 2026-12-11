@@ -9,6 +9,13 @@ export const INITIAL_FILTERS = {
     yearTo: ''
 };
 
+export function createInitialFilters() {
+    return {
+        ...INITIAL_FILTERS,
+        genres: []
+    };
+}
+
 export const DEFAULT_SEARCH_QUERY = '';
 
 export function isValidYearString(value) {
@@ -72,3 +79,17 @@ export const LIBRARY_STATUS_LABELS = {
 export const LIBRARY_STATUS_OPTIONS = Object.entries(LIBRARY_STATUS_LABELS).map(
     ([value, label]) => ({ value, label })
 );
+
+export function getAnimeStatusVariant(status) {
+    const normalized = String(status || '').toLowerCase().trim();
+    if (normalized === 'current') return 'primary';
+    if (normalized === 'upcoming' || normalized === 'unreleased') return 'warning';
+    return 'neutral';
+}
+
+export function getLibraryStatusVariant(status) {
+    if (status === 'watching') return 'primary';
+    if (status === 'completed') return 'success';
+    if (status === 'dropped') return 'danger';
+    return 'info';
+}

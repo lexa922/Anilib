@@ -1,0 +1,51 @@
+@layer components {
+  .ds-empty-state {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: var(--space-3);
+    width: 100%;
+  }
+
+  .ds-empty-state--danger {
+    border-color: var(--color-danger-border);
+  }
+
+  .ds-empty-state--danger .ds-empty-state-title {
+    color: var(--color-danger);
+  }
+
+  .ds-empty-state--info {
+    background-color: var(--color-info-soft);
+    border-color: var(--color-info-border);
+  }
+
+  .ds-empty-state-icon {
+    font-size: 2.25rem;
+    line-height: var(--leading-none);
+  }
+
+  .ds-empty-state-title {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: var(--font-bold);
+    color: var(--color-text);
+  }
+
+  .ds-empty-state-desc {
+    margin: 0;
+    max-width: 30rem;
+    font-size: var(--text-base);
+    color: var(--color-text-secondary);
+    line-height: var(--leading-normal);
+  }
+
+  .ds-empty-state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+}

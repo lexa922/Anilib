@@ -1,33 +1,35 @@
 import { Link } from 'react-router-dom';
+import { ROUTES } from '../../router/routes.js';
+import { Button, Card, Skeleton } from '../../design-system/index.js';
 import './AnimeDetailSkeleton.css';
 
 export function AnimeDetailSkeleton({ onBack }) {
     return (
-        <div className="Anime-detail-container">
+        <div className="Anime-detail-container" aria-busy="true" aria-label="Завантаження деталей тайтлу">
             <div className="Anime-detail-nav">
-                <button type="button" className="Anime-detail-back-btn" onClick={onBack}>
+                <Button variant="outline" size="sm" onClick={onBack}>
                     ← Назад
-                </button>
+                </Button>
                 <div className="Anime-detail-breadcrumbs">
-                    <Link to="/">Головна</Link>
+                    <Link to={ROUTES.HOME}>Головна</Link>
                     <span>/</span>
                     <span>Завантаження...</span>
                 </div>
             </div>
 
-            <div className="Anime-detail-loading-skeleton">
-                <div className="Detail-skeleton-banner" />
+            <Card variant="surface" padding="lg" className="Anime-detail-loading-skeleton">
+                <Skeleton variant="rect" height="11.25rem" radius="md" />
                 <div className="Detail-skeleton-content">
-                    <div className="Detail-skeleton-poster" />
+                    <Skeleton variant="rect" width="13.75rem" height="19.375rem" radius="md" className="Detail-skeleton-poster" />
                     <div className="Detail-skeleton-info">
-                        <div className="Detail-skeleton-line title" />
-                        <div className="Detail-skeleton-line meta" />
-                        <div className="Detail-skeleton-line text" />
-                        <div className="Detail-skeleton-line text" />
-                        <div className="Detail-skeleton-line text short" />
+                        <Skeleton variant="text" width="60%" height="2rem" />
+                        <Skeleton variant="text" width="40%" height="1.25rem" />
+                        <Skeleton variant="text" width="100%" height="1rem" />
+                        <Skeleton variant="text" width="100%" height="1rem" />
+                        <Skeleton variant="text" width="70%" height="1rem" />
                     </div>
                 </div>
-            </div>
+            </Card>
         </div>
     );
 }

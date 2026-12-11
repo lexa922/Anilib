@@ -20,7 +20,7 @@ export async function getLibraryEntry(id, signal) {
     return res.json();
 }
 
-export async function saveLibraryEntry(id, data, signal) {
+export async function updateLibraryEntry(id, data, signal) {
     if (!id) {
         throw new Error('Anime ID is required to save library entry');
     }
@@ -87,7 +87,7 @@ export async function getUserProfile(signal) {
     return res.json();
 }
 
-export async function saveUserProfile(profileData, signal) {
+export async function updateUserProfile(profileData, signal) {
     const res = await fetch(`${API_BASE}/profile`, {
         method: 'POST',
         headers: {
@@ -106,12 +106,12 @@ export async function saveUserProfile(profileData, signal) {
 export const userLibraryService = {
     getLibrary,
     getLibraryEntry,
-    saveLibraryEntry,
+    updateLibraryEntry,
     updateLibraryMetadata,
     deleteLibraryEntry,
     getLibraryStats,
     getUserProfile,
-    saveUserProfile
+    updateUserProfile
 };
 
 export default userLibraryService;

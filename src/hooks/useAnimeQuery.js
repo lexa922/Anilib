@@ -6,10 +6,11 @@ import { useFetch } from './useFetch.js';
 import { mergeCatalogItems } from './useGlobalCatalogCache.js';
 import { isValidYearString, validateYears } from '../constants/filterConstants.js';
 import {
-    useDashboardStore,
-    selectFilters,
-    selectSort,
-    selectCurrentPage
+    useCatalogStore,
+    selectCatalogFilters,
+    selectCatalogSort,
+    selectCatalogPage,
+    hydrateCatalogFromUrl
 } from '../store/index.js';
 
 const PAGE_SIZE = 12;
@@ -18,9 +19,9 @@ export function useAnimeQuery(initialOptions = {}) {
     const limit = initialOptions.limit || PAGE_SIZE;
     const [, updateUrlParams] = useUrlParams();
 
-    const filters = useDashboardStore(selectFilters);
-    const sort = useDashboardStore(selectSort);
-    const currentPage = useDashboardStore(selectCurrentPage);
+    const filters = useCatalogStore(selectCatalogFilters);
+    const sort = useCatalogStore(selectCatalogSort);
+    const currentPage = useCatalogStore(selectCatalogPage);
 
     const hydratedRef = useRef(false);
     const pendingHydrationSyncRef = useRef(false);
@@ -31,7 +32,7 @@ export function useAnimeQuery(initialOptions = {}) {
 
         if (typeof window !== 'undefined' && window.location.search.length > 1) {
             pendingHydrationSyncRef.current = true;
-            useDashboardStore.getState().hydrateFromUrl(parseUrlParams(window.location.search));
+            hydrateCatalogFromUrl(parseUrlParams(window.location.search));
         }
     }, []);
 
@@ -75,7 +76,7 @@ export function useAnimeQuery(initialOptions = {}) {
         updateUrlParams
     ]);
 
-    const fetchExecutor = useCallback((signal) => {
+    const getAnimePage = useCallback((signal) => {
         return animeApiClient.getAnimePage(
             {
                 query: debouncedQuery,
@@ -103,7 +104,7 @@ export function useAnimeQuery(initialOptions = {}) {
     ]);
 
     const { data: apiData, loading, error, refetch } = useFetch(
-        fetchExecutor,
+        getAnimePage,
         [
             debouncedQuery,
             filters.status,

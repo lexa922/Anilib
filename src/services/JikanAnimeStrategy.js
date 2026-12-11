@@ -12,7 +12,7 @@ const JIKAN_SORT_MAP = {
 };
 
 export function createJikanAnimeStrategy(baseUrl = 'https://api.jikan.moe/v4') {
-    async function fetchJikanList(endpoint, queryParams, signal, sort) {
+    async function getJikanList(endpoint, queryParams, signal, sort) {
         const response = await fetch(`${baseUrl}${endpoint}?${queryParams.toString()}`, { signal });
         if (!response.ok) {
             throw new Error(`Jikan API error: ${response.status} ${response.statusText}`);
@@ -51,7 +51,7 @@ export function createJikanAnimeStrategy(baseUrl = 'https://api.jikan.moe/v4') {
                 queryParams.set('sort', sortConfig.sort);
             }
 
-            return fetchJikanList('/anime', queryParams, signal, filters.sort);
+            return getJikanList('/anime', queryParams, signal, filters.sort);
         },
 
         async getAnimePage(filters = {}, pagination = {}, signal = null) {
@@ -70,7 +70,7 @@ export function createJikanAnimeStrategy(baseUrl = 'https://api.jikan.moe/v4') {
                 queryParams.set('sort', sortConfig.sort);
             }
 
-            return fetchJikanList('/anime', queryParams, signal, filters.sort);
+            return getJikanList('/anime', queryParams, signal, filters.sort);
         },
 
         async getTopAnime(pagination = {}, signal = null) {
@@ -79,7 +79,7 @@ export function createJikanAnimeStrategy(baseUrl = 'https://api.jikan.moe/v4') {
             queryParams.set('page', String(page));
             queryParams.set('limit', String(limit));
 
-            return fetchJikanList('/top/anime', queryParams, signal);
+            return getJikanList('/top/anime', queryParams, signal);
         },
 
         async getAnimeById(id, signal = null) {
