@@ -1,0 +1,25 @@
+.Anime-section {
+    display: flex;
+    gap: var(--space-6);
+    padding: var(--space-0);
+    align-items: flex-start;
+}
+
+.Anime-list-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    align-items: center;
+    transition: opacity var(--duration-normal) var(--ease-standard);
+    min-width: 0;
+}
+
+@media (max-width: 900px) {
+    .Anime-section {
+        flex-direction: column-reverse;
+    }
+
+    .Anime-list-container {
+        width: 100%;
+    }
+}

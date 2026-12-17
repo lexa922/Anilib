@@ -1,13 +1,14 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { userLibraryService } from '../../api/userLibraryService.js';
-import { useDashboardStore } from '../../store/index.js';
+import { deleteUserRating } from '../../store/index.js';
 import { useFeedback } from '../../hooks/index.js';
-import { LIBRARY_STATUS_LABELS } from '../../constants/filterConstants.js';
+import { LIBRARY_STATUS_LABELS, getLibraryStatusVariant } from '../../constants/filterConstants.js';
+import { ROUTES, buildAnimeDetailPath } from '../../router/routes.js';
+import { Card, Badge, Button, Chip, EmptyState } from '../../design-system/index.js';
 import './ProfileLibraryList.css';
 
 export function ProfileLibraryList({ libraryItems = [], onDeleted }) {
-    const resetRating = useDashboardStore((state) => state.resetRating);
     const [libraryFilter, setLibraryFilter] = useState('all');
     const [confirmDeleteId, setConfirmDeleteId] = useState(null);
     const [actionFeedback, showActionFeedback] = useFeedback();
@@ -28,7 +29,7 @@ export function ProfileLibraryList({ libraryItems = [], onDeleted }) {
         try {
             await userLibraryService.deleteLibraryEntry(itemId);
             setConfirmDeleteId(null);
-            resetRating(itemId);
+            deleteUserRating(itemId);
             if (onDeleted) onDeleted();
         } catch (err) {
             setConfirmDeleteId(null);
@@ -43,54 +44,62 @@ export function ProfileLibraryList({ libraryItems = [], onDeleted }) {
                     Моя бібліотека тайтлів ({filteredItems.length})
                 </h3>
 
-                <div className="Profile-library-filters">
+                <div className="Profile-library-filters" role="group" aria-label="Фільтр статусу бібліотеки">
                     {['all', 'watching', 'completed', 'plan_to_watch', 'dropped'].map((statusKey) => (
-                        <button
-                            type="button"
+                        <Chip
                             key={statusKey}
-                            className={`Profile-filter-tab ${libraryFilter === statusKey ? 'active' : ''}`}
+                            size="sm"
+                            selected={libraryFilter === statusKey}
                             onClick={() => setLibraryFilter(statusKey)}
                         >
                             {statusKey === 'all' ? 'Всі' : LIBRARY_STATUS_LABELS[statusKey]}
-                        </button>
+                        </Chip>
                     ))}
                 </div>
             </div>
 
             {actionFeedback && (
-                <div className={`Profile-feedback ${actionFeedback.isError ? 'error' : 'success'}`}>
+                <Badge
+                    variant={actionFeedback.isError ? 'danger' : 'success'}
+                    size="md"
+                    className="Profile-list-feedback"
+                    role="status"
+                >
                     {actionFeedback.message}
-                </div>
+                </Badge>
             )}
 
             {filteredItems.length === 0 ? (
-                <div className="Profile-library-empty">
-                    <span className="Empty-icon">📭</span>
-                    <h4>У цій категорії поки що немає збережених тайтлів</h4>
-                    <p>Ви можете відкрити будь-яке аніме з каталогу та додати його до власної бібліотеки.</p>
-                    <Link to="/" className="Profile-go-catalog-btn">
-                        Перейти до каталогу аніме
-                    </Link>
-                </div>
+                <EmptyState
+                    variant="dashed"
+                    icon="📭"
+                    title="У цій категорії поки що немає збережених тайтлів"
+                    description="Ви можете відкрити будь-яке аніме з каталогу та додати його до власної бібліотеки."
+                    actions={
+                        <Button as={Link} to={ROUTES.HOME} variant="primary" size="md">
+                            Перейти до каталогу аніме
+                        </Button>
+                    }
+                />
             ) : (
                 <div className="Profile-library-list">
                     {filteredItems.map((item) => (
-                        <div key={item.id} className="Profile-library-item">
+                        <Card key={item.id} as="article" variant="default" padding="sm" className="Profile-library-item">
                             <div className="Item-main-info">
-                                <Link to={`/anime/${item.id}`} className="Item-title-link">
+                                <Link to={buildAnimeDetailPath(item.id)} className="Item-title-link">
                                     {item.title}
                                 </Link>
                                 <div className="Item-meta-row">
-                                    <span className={`Item-status-badge status-${item.status}`}>
+                                    <Badge variant={getLibraryStatusVariant(item.status)} size="sm" dot>
                                         {LIBRARY_STATUS_LABELS[item.status] || item.status}
-                                    </span>
+                                    </Badge>
                                     <span className="Item-episodes">
                                         Епізоди: {item.episodes_watched} сер.
                                     </span>
                                     {item.user_score > 0 && (
-                                        <span className="Item-rating">
+                                        <Badge variant="warning" size="sm">
                                             ★ {item.user_score}/10
-                                        </span>
+                                        </Badge>
                                     )}
                                 </div>
                                 {item.notes && (
@@ -99,22 +108,28 @@ export function ProfileLibraryList({ libraryItems = [], onDeleted }) {
                             </div>
 
                             <div className="Item-actions">
-                                <Link to={`/anime/${item.id}`} className="Item-view-btn">
+                                <Button
+                                    as={Link}
+                                    to={buildAnimeDetailPath(item.id)}
+                                    variant="outline"
+                                    size="sm"
+                                >
                                     Деталі →
-                                </Link>
+                                </Button>
+
                                 {confirmDeleteId === item.id ? (
                                     <>
-                                        <button
-                                            type="button"
-                                            className="Item-delete-btn"
+                                        <Button
+                                            variant="danger"
+                                            size="sm"
                                             onClick={(e) => handleDeleteItem(item.id, e)}
                                             title="Підтвердити видалення"
                                         >
                                             Підтвердити
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="Item-view-btn"
+                                        </Button>
+                                        <Button
+                                            variant="secondary"
+                                            size="sm"
                                             onClick={(e) => {
                                                 e.preventDefault();
                                                 e.stopPropagation();
@@ -122,20 +137,22 @@ export function ProfileLibraryList({ libraryItems = [], onDeleted }) {
                                             }}
                                         >
                                             Скасувати
-                                        </button>
+                                        </Button>
                                     </>
                                 ) : (
-                                    <button
-                                        type="button"
-                                        className="Item-delete-btn"
+                                    <Button
+                                        variant="danger-outline"
+                                        size="sm"
+                                        iconOnly
                                         onClick={(e) => handleDeleteItem(item.id, e)}
                                         title="Видалити з бібліотеки"
+                                        aria-label={`Видалити ${item.title} з бібліотеки`}
                                     >
                                         ✕
-                                    </button>
+                                    </Button>
                                 )}
                             </div>
-                        </div>
+                        </Card>
                     ))}
                 </div>
             )}

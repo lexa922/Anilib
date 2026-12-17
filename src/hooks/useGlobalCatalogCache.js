@@ -6,9 +6,9 @@ import {
     buildKpisFromAccumulator
 } from '../utils/kpi.js';
 import {
-    readCatalogCache,
-    appendCatalogItems,
-    clearCatalogCache
+    getCatalogCache,
+    updateCatalogCache,
+    deleteCatalogCache
 } from '../utils/catalogCacheDb.js';
 
 const NOTIFY_THROTTLE_MS = 600;
@@ -198,7 +198,7 @@ async function flushPendingPersist(isComplete) {
     const batch = Array.from(pendingPersistById.values());
     pendingPersistById.clear();
 
-    await appendCatalogItems(batch, {
+    await updateCatalogCache(batch, {
         strategy: animeApiClient.getStrategyName(),
         totalCount: currentTotalCount,
         nextOffset: currentNextOffset,
@@ -233,7 +233,7 @@ function ensureCatalogInitialized() {
 
     const initPromise = (async () => {
         try {
-            const cached = await readCatalogCache(activeStrategyName);
+            const cached = await getCatalogCache(activeStrategyName);
             if (controller.signal.aborted) return;
 
             if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
@@ -348,7 +348,7 @@ export async function refreshCatalogCache() {
     currentRateLimited = false;
     currentCacheReady = true;
 
-    await clearCatalogCache();
+    await deleteCatalogCache();
     flushSnapshot();
     ensureCatalogInitialized();
 }

@@ -1,0 +1,49 @@
+.dashboard-skeleton {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.kpi-section-skeleton {
+    flex-direction: row;
+    gap: var(--space-5);
+    flex-wrap: wrap;
+}
+
+.kpi-card-skeleton {
+    flex: 1 1 15rem;
+    min-width: 15rem;
+}
+
+.dashboard-main-skeleton {
+    display: flex;
+    gap: var(--space-6);
+    align-items: flex-start;
+}
+
+.anime-section-skeleton {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3-5);
+    min-width: 0;
+}
+
+.filter-sidebar-skeleton {
+    width: 20rem;
+    max-width: 30%;
+    gap: var(--space-4);
+    flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+    .dashboard-main-skeleton {
+        flex-direction: column-reverse;
+    }
+
+    .filter-sidebar-skeleton {
+        width: 100%;
+        max-width: 100%;
+    }
+}

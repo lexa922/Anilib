@@ -1,7 +1,7 @@
 .app-theme-wrapper {
   min-height: 100vh;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
+  background-color: var(--color-bg);
+  color: var(--color-text);
   display: flex;
   flex-direction: column;
 }
@@ -10,9 +10,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 2rem;
-  background-color: var(--bg-surface);
-  border-bottom: 1px solid var(--border-color);
+  padding: var(--space-4) var(--space-8);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
 }
 
@@ -26,40 +26,40 @@
 .app-brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .brand-badge {
-  background: var(--accent-color);
-  color: #ffffff;
-  font-weight: 800;
-  font-size: 1.1rem;
-  padding: 0.25rem 0.6rem;
-  border-radius: 6px;
-  letter-spacing: 0.5px;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-extrabold);
+  font-size: var(--text-lg);
+  padding: var(--space-1) var(--space-2-5);
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.03em;
 }
 
 .brand-title {
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
   margin: 0;
-  color: var(--text-primary);
+  color: var(--color-text);
 }
 
 .brand-title span {
-  color: var(--accent-color);
+  color: var(--color-primary);
 }
 
 .brand-subtitle {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  margin-left: 0.5rem;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-inline-start: var(--space-2);
 }
 
 .app-main {
   flex: 1;
-  padding: 1.5rem 2rem;
-  max-width: 1440px;
+  padding: var(--space-6) var(--space-8);
+  max-width: 90rem;
   margin: 0 auto;
   width: 100%;
 }
@@ -67,98 +67,112 @@
 .app-header-right {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: var(--space-6);
 }
 
 .app-nav {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .app-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.85rem;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text-secondary);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3-5);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-secondary);
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: all var(--duration-normal) var(--ease-standard);
   border: 1px solid transparent;
 }
 
 .app-nav-link:hover {
-  color: var(--text-primary);
-  background-color: var(--bg-primary);
+  color: var(--color-text);
+  background-color: var(--color-bg);
 }
 
 .app-nav-link.active {
-  color: var(--accent-color);
-  background-color: var(--accent-light);
-  border-color: var(--accent-border);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
 }
 
 .app-nav-link.fav-nav-link {
-  border: 1px solid var(--border-color);
-  background-color: var(--bg-primary);
-  color: var(--text-secondary);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  color: var(--color-text-secondary);
 }
 
 .app-nav-link.fav-nav-link .fav-nav-heart {
-  color: var(--favorite-color);
+  color: var(--color-favorite);
 }
 
 .app-nav-link.fav-nav-link:hover,
 .app-nav-link.fav-nav-link.active {
-  color: var(--favorite-color);
-  background-color: var(--favorite-light);
-  border-color: var(--favorite-color);
+  color: var(--color-favorite);
+  background-color: var(--color-favorite-soft);
+  border-color: var(--color-favorite);
 }
 
 .app-nav-link.profile-link {
-  padding: 0.3rem 0.75rem 0.3rem 0.4rem;
-  border-radius: 20px;
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-color);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1-5);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
 }
 
 .app-nav-link.profile-link:hover {
-  border-color: var(--accent-color);
+  border-color: var(--color-primary);
 }
 
 .app-nav-link.profile-link.active {
-  background-color: var(--accent-light);
-  border-color: var(--accent-color);
-  color: var(--accent-color);
+  background-color: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .app-nav-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-full);
   object-fit: cover;
-  background-color: var(--bg-surface);
-  border: 1.5px solid var(--accent-color);
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-primary);
 }
 
 .app-nav-username {
-  font-size: 0.88rem;
-  font-weight: 600;
-  max-width: 140px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  max-width: 8.75rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.app-nav-login-link {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-color: var(--color-primary);
+}
+
+.app-nav-login-link:hover,
+.app-nav-login-link.active {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  color: var(--color-text-inverse);
 }
 
 .app-route-loading {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 260px;
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  font-weight: 500;
+  gap: var(--space-3);
+  min-height: 16rem;
+  color: var(--color-text-secondary);
+  font-size: var(--text-base);
+  font-weight: var(--font-medium);
 }

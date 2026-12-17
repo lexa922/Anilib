@@ -1,0 +1,69 @@
+@layer components {
+  .ds-section-card {
+    width: 100%;
+    gap: var(--space-4);
+  }
+
+  .ds-section-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .ds-section-card-titles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .ds-section-card-title {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: var(--font-bold);
+    color: var(--color-text);
+    line-height: var(--leading-tight);
+  }
+
+  .ds-section-card-subtitle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2-5);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .ds-section-card-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+
+  .ds-section-card-progress {
+    width: 10rem;
+    height: var(--space-1-5);
+    background-color: var(--color-surface-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .ds-section-card-progress-fill {
+    height: 100%;
+    background-color: var(--color-primary);
+    border-radius: var(--radius-full);
+    transition: width var(--duration-slow) var(--ease-standard);
+  }
+
+  .ds-section-card-body {
+    width: 100%;
+    min-width: 0;
+  }
+}

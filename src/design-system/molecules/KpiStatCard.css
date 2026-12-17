@@ -1,0 +1,49 @@
+@layer components {
+  .ds-kpi-card {
+    flex-direction: row;
+    flex: 1 1 15rem;
+    min-width: 15rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .ds-kpi-card:hover {
+    border-color: var(--color-primary);
+  }
+
+  .ds-kpi-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .ds-kpi-title {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    line-height: var(--leading-snug);
+  }
+
+  .ds-kpi-value {
+    font-size: var(--text-xl);
+    font-weight: var(--font-bold);
+    color: var(--color-text);
+    line-height: var(--leading-tight);
+  }
+
+  .ds-kpi-unit {
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: var(--color-text-secondary);
+  }
+
+  .ds-kpi-delta {
+    min-width: 4.5rem;
+    justify-content: center;
+    padding-block: var(--space-1-5);
+    padding-inline: var(--space-2-5);
+    font-size: var(--text-sm);
+    font-weight: var(--font-bold);
+  }
+}

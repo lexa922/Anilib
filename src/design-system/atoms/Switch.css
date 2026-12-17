@@ -1,0 +1,112 @@
+@layer components {
+  .ds-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-1);
+    padding-inline: var(--space-2-5);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface-card);
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      border-color var(--duration-normal) var(--ease-standard),
+      background-color var(--duration-normal) var(--ease-standard);
+  }
+
+  .ds-switch:hover:not(.ds-switch--disabled) {
+    border-color: var(--color-primary);
+  }
+
+  .ds-switch--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .ds-switch-icon {
+    font-size: var(--text-sm);
+    line-height: var(--leading-none);
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .ds-switch-input {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    margin: 0;
+    width: 2.65rem;
+    height: 1.45rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface-subtle);
+    border: 1px solid var(--color-border-strong);
+    cursor: pointer;
+    flex-shrink: 0;
+    accent-color: var(--color-primary);
+    transition:
+      background-color var(--duration-slow) var(--ease-standard),
+      border-color var(--duration-slow) var(--ease-standard),
+      box-shadow var(--duration-slow) var(--ease-standard);
+  }
+
+  .ds-switch--sm .ds-switch-input {
+    width: 2.2rem;
+    height: 1.2rem;
+  }
+
+  .ds-switch-input::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--space-0-5);
+    width: 1.05rem;
+    height: 1.05rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-text-inverse);
+    box-shadow: var(--shadow-xs);
+    transform: translateY(-50%) translateX(0);
+    transition:
+      transform var(--duration-slow) var(--ease-standard),
+      background-color var(--duration-slow) var(--ease-standard);
+  }
+
+  .ds-switch--sm .ds-switch-input::before {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .ds-switch-input:checked {
+    background-color: var(--color-primary-soft);
+    border-color: var(--color-primary);
+  }
+
+  .ds-switch-input:checked::before {
+    background-color: var(--color-primary);
+    transform: translateY(-50%) translateX(1.2rem);
+  }
+
+  .ds-switch--sm .ds-switch-input:checked::before {
+    transform: translateY(-50%) translateX(0.95rem);
+  }
+
+  .ds-switch-input:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .ds-switch-input:disabled {
+    cursor: not-allowed;
+  }
+
+  .ds-switch-label {
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .ds-switch--sm .ds-switch-label {
+    font-size: var(--text-xs);
+  }
+}

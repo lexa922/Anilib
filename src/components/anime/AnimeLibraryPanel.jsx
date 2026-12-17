@@ -1,9 +1,23 @@
 import { useCallback, useState, useMemo } from 'react';
 import { userLibraryService } from '../../api/userLibraryService.js';
 import { useFetch, useFeedback } from '../../hooks/index.js';
-import { useDashboardStore, selectUserRating } from '../../store/index.js';
+import {
+    useRatingsStore,
+    selectUserRating,
+    setUserRating,
+    deleteUserRating
+} from '../../store/index.js';
 import { LIBRARY_STATUS_OPTIONS } from '../../constants/filterConstants.js';
-import RatingCounter from '../RatingCounter.jsx';
+import {
+    Card,
+    Badge,
+    Button,
+    Input,
+    Select,
+    FormField,
+    EmptyState
+} from '../../design-system/index.js';
+import RatingCounter from './RatingCounter.jsx';
 import './AnimeLibraryPanel.css';
 
 export function AnimeLibraryPanel({
@@ -17,9 +31,7 @@ export function AnimeLibraryPanel({
     animeSubtype = '',
     animeYear = null
 }) {
-    const storedRating = useDashboardStore(selectUserRating(animeId));
-    const setRating = useDashboardStore((state) => state.setRating);
-    const resetRating = useDashboardStore((state) => state.resetRating);
+    const storedRating = useRatingsStore(selectUserRating(animeId));
 
     const [libraryStatus, setLibraryStatus] = useState('plan_to_watch');
     const [episodesWatched, setEpisodesWatched] = useState(0);
@@ -36,18 +48,18 @@ export function AnimeLibraryPanel({
         return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
     }, [totalEpisodesRaw]);
 
-    const fetchLibraryEntry = useCallback(async (signal) => {
+    const getLibraryEntry = useCallback(async (signal) => {
         const entry = await userLibraryService.getLibraryEntry(animeId, signal);
         if (entry && !signal?.aborted) {
             const score = entry.user_score !== undefined && entry.user_score !== null
                 ? Number(entry.user_score)
                 : 0;
-            useDashboardStore.getState().setRating(animeId, score);
+            setUserRating(animeId, score);
         }
         return entry;
     }, [animeId]);
 
-    const { data: libraryEntry, loading: libraryLoading } = useFetch(fetchLibraryEntry, [animeId]);
+    const { data: libraryEntry, loading: libraryLoading } = useFetch(getLibraryEntry, [animeId]);
     const [prevSyncedKey, setPrevSyncedKey] = useState(null);
     const syncKey = libraryLoading ? null : `${animeId}:${libraryEntry?.updated_at ?? 'none'}`;
 
@@ -72,19 +84,21 @@ export function AnimeLibraryPanel({
 
     if (isUpcoming) {
         return (
-            <div className="Anime-detail-upcoming-notice">
-                <span className="Upcoming-notice-icon">📢</span>
-                <div className="Upcoming-notice-text">
-                    <strong>Тайтл в анонсі</strong>
-                    <p>Оцінювання та відлік переглянутих серій стануть доступними після прем'єри.</p>
-                </div>
-            </div>
+            <EmptyState
+                variant="dashed"
+                tone="info"
+                padding="md"
+                icon="📢"
+                title="Тайтл в анонсі"
+                description="Оцінювання та відлік переглянутих серій стануть доступними після прем'єри."
+                className="Anime-detail-upcoming-notice"
+            />
         );
     }
 
     const handleRatingChange = (newVal) => {
         setLibraryRating(newVal);
-        setRating(animeId, newVal);
+        setUserRating(animeId, newVal);
     };
 
     const handleStepDown = () => {
@@ -151,7 +165,7 @@ export function AnimeLibraryPanel({
         setEpisodesInput(String(parsed));
     };
 
-    const handleSaveLibraryDetails = async () => {
+    const handleUpdateLibraryDetails = async () => {
         setLibrarySaving(true);
         const safeEpisodes = Math.max(
             0,
@@ -171,7 +185,7 @@ export function AnimeLibraryPanel({
             : null;
 
         try {
-            await userLibraryService.saveLibraryEntry(animeId, {
+            await userLibraryService.updateLibraryEntry(animeId, {
                 title: animeTitle,
                 user_score: libraryRating,
                 status: libraryStatus,
@@ -183,7 +197,7 @@ export function AnimeLibraryPanel({
                 subtype: animeSubtype || '',
                 release_year: animeYear ?? null
             });
-            setRating(animeId, libraryRating);
+            setUserRating(animeId, libraryRating);
             setInLibrary(true);
             showFeedback('✓ Дані бібліотеки успішно збережено');
         } catch (err) {
@@ -203,7 +217,7 @@ export function AnimeLibraryPanel({
             setEpisodesInput('0');
             setNotes('');
             setLibraryRating(0);
-            resetRating(animeId);
+            deleteUserRating(animeId);
             showFeedback('Тайтл видалено з вашої бібліотеки');
         } catch (err) {
             showFeedback(err.message || 'Помилка видалення з бібліотеки', true);
@@ -213,139 +227,136 @@ export function AnimeLibraryPanel({
     };
 
     return (
-        <div className="Anime-detail-library-box">
+        <Card variant="surface" padding="sm" className="Anime-detail-library-box">
             <div className="Detail-library-header">
                 <span className="Detail-library-title">📚 Моя бібліотека</span>
                 {inLibrary && (
-                    <span className="Detail-library-saved-tag">У списку</span>
+                    <Badge variant="success" size="sm">У списку</Badge>
                 )}
             </div>
 
-            <div className="Detail-library-field">
-                <label htmlFor="lib-status-select" className="Detail-library-label">
-                    Статус перегляду:
-                </label>
-                <select
+            <FormField label="Статус перегляду:" htmlFor="lib-status-select">
+                <Select
                     id="lib-status-select"
-                    className="Detail-library-select"
+                    size="sm"
+                    options={LIBRARY_STATUS_OPTIONS}
                     value={libraryStatus}
                     onChange={(e) => setLibraryStatus(e.target.value)}
                     disabled={librarySaving}
-                >
-                    {LIBRARY_STATUS_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>{opt.label}</option>
-                    ))}
-                </select>
-            </div>
+                />
+            </FormField>
 
-            <div className="Detail-library-field">
-                <label htmlFor="lib-episodes-input" className="Detail-library-label">
-                    Переглянуто серій:
-                </label>
+            <FormField label="Переглянуто серій:" htmlFor="lib-episodes-input">
                 <div className="Detail-library-episodes-row">
-                    <button
-                        type="button"
-                        className="Detail-episodes-step-btn"
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        iconOnly
                         onClick={handleStepDown}
                         disabled={librarySaving || episodesWatched <= 0}
                         title="Зменшити на 1"
                     >
                         −
-                    </button>
-                    <input
+                    </Button>
+                    <Input
                         id="lib-episodes-input"
                         type="text"
+                        size="sm"
+                        fullWidth={false}
                         inputMode="numeric"
                         pattern="[0-9]*"
-                        className="Detail-library-input episodes-input"
+                        className="Detail-library-episodes-input"
                         value={episodesInput}
                         onChange={handleEpisodesChange}
                         onBlur={handleEpisodesBlur}
                         onKeyDown={handleEpisodesKeyDown}
                         disabled={librarySaving}
                     />
-                    <button
-                        type="button"
-                        className="Detail-episodes-step-btn"
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        iconOnly
                         onClick={handleStepUp}
                         disabled={librarySaving || (totalEpisodes !== null && episodesWatched >= totalEpisodes)}
                         title="Збільшити на 1"
                     >
                         +
-                    </button>
+                    </Button>
                     <span className="Detail-library-episodes-total">
                         / {totalEpisodes !== null ? `${totalEpisodes} сер.` : '?'}
                     </span>
                     {totalEpisodes !== null && (
-                        <button
-                            type="button"
+                        <Button
+                            variant="outline"
+                            size="sm"
                             className="Detail-library-all-btn"
                             title="Позначити всі серії переглянутими"
                             onClick={handleMarkAllEpisodes}
                             disabled={librarySaving || episodesWatched === totalEpisodes}
                         >
                             Всі
-                        </button>
+                        </Button>
                     )}
                 </div>
-            </div>
+            </FormField>
 
-            <div className="Detail-library-field">
-                <label className="Detail-library-label">
-                    Ваша оцінка: {libraryRating > 0 ? `(${libraryRating}/10)` : ''}
-                </label>
+            <FormField label={`Ваша оцінка: ${libraryRating > 0 ? `(${libraryRating}/10)` : ''}`}>
                 <RatingCounter
                     key={animeId}
                     value={libraryRating}
                     onChange={handleRatingChange}
                     showSubmitButton={false}
                 />
-            </div>
+            </FormField>
 
-            <div className="Detail-library-field">
-                <label htmlFor="lib-notes-input" className="Detail-library-label">
-                    Нотатки та враження:
-                </label>
-                <textarea
+            <FormField label="Нотатки та враження:" htmlFor="lib-notes-input">
+                <Input
                     id="lib-notes-input"
-                    rows="3"
-                    className="Detail-library-textarea"
+                    multiline
+                    rows={3}
+                    size="sm"
                     placeholder="Залиште коментар або нотатку..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     disabled={librarySaving}
                 />
-            </div>
+            </FormField>
 
             <div className="Detail-library-actions">
-                <button
-                    type="button"
-                    className="Detail-library-save-btn"
-                    onClick={handleSaveLibraryDetails}
-                    disabled={librarySaving}
+                <Button
+                    variant="primary"
+                    size="sm"
+                    fullWidth
+                    loading={librarySaving}
+                    onClick={handleUpdateLibraryDetails}
                 >
                     {librarySaving ? 'Збереження...' : (inLibrary ? 'Зберегти зміни' : 'Додати в бібліотеку')}
-                </button>
+                </Button>
 
                 {inLibrary && (
-                    <button
-                        type="button"
-                        className="Detail-library-delete-btn"
+                    <Button
+                        variant="danger-outline"
+                        size="sm"
                         onClick={handleDeleteFromLibrary}
                         disabled={librarySaving}
                         title="Видалити запис з локальної бази"
                     >
                         Видалити
-                    </button>
+                    </Button>
                 )}
             </div>
 
             {feedback && (
-                <div className={`Detail-library-feedback ${feedback.isError ? 'error' : 'success'}`}>
+                <Badge
+                    variant={feedback.isError ? 'danger' : 'success'}
+                    size="md"
+                    className="Detail-library-feedback"
+                    role="status"
+                >
                     {feedback.message}
-                </div>
+                </Badge>
             )}
-        </div>
+        </Card>
     );
 }
 

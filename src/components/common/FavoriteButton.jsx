@@ -1,9 +1,13 @@
-import { useDashboardStore, selectIsFavorite } from '../../store/index.js';
+import {
+    useFavoritesStore,
+    selectIsFavorite,
+    toggleFavorite
+} from '../../store/index.js';
+import { Button } from '../../design-system/index.js';
 import './FavoriteButton.css';
 
 export function FavoriteButton({ anime, variant = 'icon', className = '' }) {
-    const isFavorite = useDashboardStore(selectIsFavorite(anime?.id));
-    const toggleFavorite = useDashboardStore((state) => state.toggleFavorite);
+    const isFavorite = useFavoritesStore(selectIsFavorite(anime?.id));
 
     if (!anime?.id) {
         return null;
@@ -18,8 +22,10 @@ export function FavoriteButton({ anime, variant = 'icon', className = '' }) {
     const label = isFavorite ? 'Прибрати з обраного' : 'Додати в обране';
 
     return (
-        <button
-            type="button"
+        <Button
+            variant="ghost"
+            size="sm"
+            iconOnly={variant === 'icon'}
             className={`Favorite-btn Favorite-btn--${variant} ${isFavorite ? 'Favorite-btn--active' : ''} ${className}`.trim()}
             onClick={handleClick}
             aria-pressed={isFavorite}
@@ -43,7 +49,7 @@ export function FavoriteButton({ anime, variant = 'icon', className = '' }) {
                     {isFavorite ? 'В обраному' : 'Додати в обране'}
                 </span>
             )}
-        </button>
+        </Button>
     );
 }
 

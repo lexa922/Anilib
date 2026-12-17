@@ -1,24 +1,27 @@
-import { useCallback } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useCallback, useMemo } from 'react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { userLibraryService } from '../api/userLibraryService.js';
 import { useFetch, useBackNavigation, useEnrichedLibrary } from '../hooks/index.js';
-import { useDashboardStore, selectFavoritesCount } from '../store/index.js';
-import KpiCard from '../components/KpiCard.jsx';
+import { useFavoritesStore, selectFavoritesCount } from '../store/index.js';
+import { ROUTES } from '../router/routes.js';
+import {
+    Button,
+    Card,
+    EmptyState,
+    SectionCard
+} from '../design-system/index.js';
+import KpiCard from '../components/dashboard/KpiCard.jsx';
 import ProfileSkeleton from '../components/profile/ProfileSkeleton.jsx';
 import ProfileEditorCard from '../components/profile/ProfileEditorCard.jsx';
 import ProfileAnalyticsSection from '../components/profile/ProfileAnalyticsSection.jsx';
-import ProfileLibraryList from '../components/profile/ProfileLibraryList.jsx';
-import ProfileFavoritesList from '../components/profile/ProfileFavoritesList.jsx';
 import './ProfilePage.css';
 
 export function ProfilePage() {
-    const handleBack = useBackNavigation('/');
-    const [searchParams, setSearchParams] = useSearchParams();
-    const activeTab = searchParams.get('tab') === 'favorites' ? 'favorites' : 'library';
+    const handleBack = useBackNavigation(ROUTES.HOME);
 
-    const favoritesCount = useDashboardStore(selectFavoritesCount);
+    const favoritesCount = useFavoritesStore(selectFavoritesCount);
 
-    const fetchStats = useCallback((signal) => {
+    const getStats = useCallback((signal) => {
         return userLibraryService.getLibraryStats(signal);
     }, []);
     const {
@@ -26,9 +29,9 @@ export function ProfilePage() {
         loading: statsLoading,
         error: statsError,
         refetch: refetchStats
-    } = useFetch(fetchStats, []);
+    } = useFetch(getStats, []);
 
-    const fetchLibrary = useCallback((signal) => {
+    const getLibrary = useCallback((signal) => {
         return userLibraryService.getLibrary(signal);
     }, []);
     const {
@@ -36,63 +39,53 @@ export function ProfilePage() {
         loading: libraryLoading,
         error: libraryError,
         refetch: refetchLibrary
-    } = useFetch(fetchLibrary, []);
+    } = useFetch(getLibrary, []);
 
     const { items: enrichedLibraryItems, isEnriching } = useEnrichedLibrary(libraryItems || []);
 
-    const handleRetry = () => {
+    const handleRetry = useCallback(() => {
         refetchStats();
         refetchLibrary();
-    };
+    }, [refetchStats, refetchLibrary]);
 
-    const handleSelectTab = (tabName) => {
-        setSearchParams((prev) => {
-            const next = new URLSearchParams(prev);
-            if (tabName === 'favorites') {
-                next.set('tab', 'favorites');
-            } else {
-                next.delete('tab');
-            }
-            return next;
-        }, { replace: true });
-    };
+    const outletContext = useMemo(() => ({
+        libraryItems: enrichedLibraryItems,
+        onDeleted: handleRetry
+    }), [enrichedLibraryItems, handleRetry]);
 
     if (statsError || libraryError) {
-        const errorDetails = statsError?.message || libraryError?.message || 'Не вдалося встановити зв\'язок із сервером.';
+        const errorDetails = statsError?.message || libraryError?.message || "Не вдалося встановити зв'язок із сервером.";
 
         return (
             <div className="Profile-page">
                 <div className="Profile-nav">
-                    <button type="button" className="Profile-back-btn" onClick={handleBack}>
+                    <Button variant="outline" size="sm" onClick={handleBack}>
                         ← Назад
-                    </button>
+                    </Button>
                     <div className="Profile-breadcrumbs">
-                        <Link to="/">Головна</Link>
+                        <Link to={ROUTES.HOME}>Головна</Link>
                         <span>/</span>
                         <span className="Profile-breadcrumb-current">Помилка з'єднання</span>
                     </div>
                 </div>
 
-                <div className="Profile-error-card">
-                    <div className="Profile-error-icon">🔌</div>
-                    <h2 className="Profile-error-title">Сервер бази даних недоступний</h2>
-                    <p className="Profile-error-desc">
-                        Не вдалося встановити з'єднання з бекендом (Node.js + SQLite). Переконайтеся, що сервер запущено на порті 3001 командою <code>npm run server</code>.
-                    </p>
-                    <span className="Profile-error-technical">Деталі помилки: {errorDetails}</span>
-                    <div className="Profile-error-actions">
-                        <button
-                            type="button"
-                            className="Profile-btn-primary"
-                            onClick={handleRetry}
-                        >
-                            ↻ Спробувати знову
-                        </button>
-                        <Link to="/" className="Profile-btn-secondary">
-                            Повернутися до каталогу
-                        </Link>
-                    </div>
-                </div>
+                <EmptyState
+                    icon="🔌"
+                    tone="danger"
+                    title="Сервер бази даних недоступний"
+                    description="Не вдалося встановити з'єднання з бекендом (Node.js + SQLite). Переконайтеся, що сервер запущено на порті 3001 командою npm run server."
+                    badge={`Деталі: ${errorDetails}`}
+                    actions={
+                        <>
+                            <Button variant="primary" size="md" onClick={handleRetry}>
+                                ↻ Спробувати знову
+                            </Button>
+                            <Button as={Link} to={ROUTES.HOME} variant="secondary" size="md">
+                                Повернутися до каталогу
+                            </Button>
+                        </>
+                    }
+                />
             </div>
         );
     }
@@ -138,11 +131,11 @@ export function ProfilePage() {
     return (
         <div className="Profile-page">
             <div className="Profile-nav">
-                <button type="button" className="Profile-back-btn" onClick={handleBack}>
+                <Button variant="outline" size="sm" onClick={handleBack}>
                     ← Назад
-                </button>
+                </Button>
                 <div className="Profile-breadcrumbs">
-                    <Link to="/">Головна</Link>
+                    <Link to={ROUTES.HOME}>Головна</Link>
                     <span>/</span>
                     <span className="Profile-breadcrumb-current">Особистий кабінет</span>
                 </div>
@@ -152,21 +145,19 @@ export function ProfilePage() {
                 <ProfileEditorCard />
 
                 <div className="Profile-stats-content">
-                    <div className="Profile-kpis-box">
-                        <div className="Profile-kpis-header">
-                            <div>
-                                <h3 className="Profile-kpis-title">Базові особисті метрики</h3>
-                            </div>
-                            <button
-                                type="button"
-                                className="Profile-refresh-stats-btn"
+                    <SectionCard
+                        title="Базові особисті метрики"
+                        headerActions={
+                            <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={handleRetry}
                                 title="Оновити дані"
                             >
                                 ↻ Оновити
-                            </button>
-                        </div>
-
+                            </Button>
+                        }
+                    >
                         <div className="Profile-kpis-grid">
                             {kpiCards.map((card) => (
                                 <KpiCard
@@ -177,44 +168,37 @@ export function ProfilePage() {
                                 />
                             ))}
                         </div>
-                    </div>
+                    </SectionCard>
 
                     <ProfileAnalyticsSection
                         libraryItems={enrichedLibraryItems}
                         isEnriching={isEnriching}
                     />
 
-                    <div className="Profile-collections-box">
-                        <div className="Profile-collections-tabs" role="tablist" aria-label="Колекції профілю">
-                            <button
-                                type="button"
+                    <Card variant="surface" padding="md" className="Profile-collections-box">
+                        <nav className="Profile-collections-tabs" role="tablist" aria-label="Колекції профілю">
+                            <NavLink
+                                to={ROUTES.PROFILE_LIBRARY}
+                                replace
                                 role="tab"
-                                aria-selected={activeTab === 'library'}
-                                className={`Profile-collection-tab ${activeTab === 'library' ? 'active' : ''}`}
-                                onClick={() => handleSelectTab('library')}
+                                className={({ isActive }) => `Profile-collection-tab ${isActive ? 'active' : ''}`}
                             >
                                 📚 Моя бібліотека ({(libraryItems || []).length})
-                            </button>
-                            <button
-                                type="button"
+                            </NavLink>
+                            <NavLink
+                                to={ROUTES.PROFILE_FAVORITES}
+                                replace
                                 role="tab"
-                                aria-selected={activeTab === 'favorites'}
-                                className={`Profile-collection-tab fav-tab ${activeTab === 'favorites' ? 'active' : ''}`}
-                                onClick={() => handleSelectTab('favorites')}
+                                className={({ isActive }) => `Profile-collection-tab fav-tab ${isActive ? 'active' : ''}`}
                             >
                                 ♥ Обрані тайтли ({favoritesCount})
-                            </button>
-                        </div>
+                            </NavLink>
+                        </nav>
 
-                        {activeTab === 'favorites' ? (
-                            <ProfileFavoritesList />
-                        ) : (
-                            <ProfileLibraryList
-                                libraryItems={enrichedLibraryItems}
-                                onDeleted={handleRetry}
-                            />
-                        )}
-                    </div>
+                        <div role="tabpanel">
+                            <Outlet context={outletContext} />
+                        </div>
+                    </Card>
                 </div>
             </div>
         </div>

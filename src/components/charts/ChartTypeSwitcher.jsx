@@ -1,3 +1,4 @@
+import { Button } from '../../design-system/index.js';
 import './ChartTypeSwitcher.css';
 
 const CHART_TYPE_OPTIONS = [
@@ -67,17 +68,18 @@ export function ChartTypeSwitcher({
             {visibleOptions.map((option) => {
                 const isActive = activeValue === option.value;
                 return (
-                    <button
+                    <Button
                         key={option.value}
-                        type="button"
-                        className={`Chart-type-btn ${isActive ? 'active' : ''}`}
+                        variant={isActive ? 'primary' : 'ghost'}
+                        size="sm"
+                        className="Chart-type-btn"
                         onClick={() => onChange?.(option.value)}
                         aria-pressed={isActive}
                         disabled={disabled}
                     >
                         <span className="Chart-type-btn-icon">{option.icon}</span>
                         <span>{option.label}</span>
-                    </button>
+                    </Button>
                 );
             })}
         </div>

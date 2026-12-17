@@ -1,3 +1,5 @@
+import { DEFAULT_AVATAR_URL, DEFAULT_USER_PROFILE } from '../constants/profileConstants.js';
+
 export function normalizeAnime(rawItem) {
     if (!rawItem) return null;
 
@@ -69,4 +71,58 @@ export function normalizeAnime(rawItem) {
         endDate: null,
         year: mockYear
     };
+}
+
+export function toCompactFavorite(anime) {
+    return {
+        id: String(anime.id),
+        title: anime.title || 'Без назви',
+        score: anime.score ?? null,
+        episodes: anime.episodes ?? null,
+        status: anime.status ?? '',
+        subtype: anime.subtype || '',
+        startDate: anime.startDate || null,
+        year: anime.year ?? null,
+        userCount: anime.userCount || 0,
+        poster: anime.poster || '',
+        genres: Array.isArray(anime.genres) ? [...anime.genres] : []
+    };
+}
+
+export function normalizeUserProfile(rawProfile) {
+    if (!rawProfile || typeof rawProfile !== 'object') {
+        return { ...DEFAULT_USER_PROFILE };
+    }
+
+    const avatarUrl = rawProfile.avatarUrl ?? rawProfile.avatar_url;
+    const updatedAt = rawProfile.updatedAt ?? rawProfile.updated_at ?? null;
+
+    return {
+        username: rawProfile.username || DEFAULT_USER_PROFILE.username,
+        avatarUrl: avatarUrl || DEFAULT_AVATAR_URL,
+        bio: rawProfile.bio !== undefined && rawProfile.bio !== null
+            ? rawProfile.bio
+            : DEFAULT_USER_PROFILE.bio,
+        updatedAt
+    };
+}
+
+export function toUserProfilePayload(profile = {}) {
+    return {
+        username: profile.username ?? '',
+        avatar_url: profile.avatarUrl ?? profile.avatar_url ?? '',
+        bio: profile.bio ?? ''
+    };
+}
+
+export function extractRatingsMap(libraryItems = []) {
+    if (!Array.isArray(libraryItems)) return {};
+
+    const ratingsById = {};
+    for (const item of libraryItems) {
+        if (item && item.id && Number(item.user_score) > 0) {
+            ratingsById[String(item.id)] = Number(item.user_score);
+        }
+    }
+    return ratingsById;
 }

@@ -1,0 +1,269 @@
+@layer reset, tokens, base, components, utilities;
+
+@layer tokens {
+  :root {
+
+    --palette-emerald-400: #34d399;
+    --palette-emerald-500: #10b981;
+    --palette-emerald-600: #059669;
+
+    --palette-indigo-400: #818cf8;
+    --palette-indigo-500: #6366f1;
+    --palette-indigo-600: #4f46e5;
+
+    --palette-rose-400: #fb7185;
+    --palette-rose-500: #f43f5e;
+    --palette-rose-600: #e11d48;
+
+    --palette-red-400: #f87171;
+    --palette-red-500: #ef4444;
+    --palette-red-600: #dc2626;
+
+    --palette-green-500: #22c55e;
+    --palette-green-600: #16a34a;
+
+    --palette-amber-400: #fbbf24;
+    --palette-amber-500: #f59e0b;
+    --palette-amber-600: #d97706;
+
+    --palette-blue-400: #60a5fa;
+    --palette-blue-500: #3b82f6;
+    --palette-blue-600: #2563eb;
+
+    --palette-white: #ffffff;
+    --palette-black: #000000;
+    --palette-slate-50: #fafbfc;
+    --palette-slate-100: #f3f5f8;
+    --palette-slate-150: #edf0f5;
+    --palette-slate-200: #ebeef2;
+    --palette-slate-250: #e1e5eb;
+    --palette-slate-300: #cbd2dc;
+    --palette-slate-400: #94a3b8;
+    --palette-slate-500: #64748b;
+    --palette-slate-600: #475569;
+    --palette-slate-700: #334155;
+    --palette-slate-800: #1e293b;
+
+    --palette-zinc-950: #121417;
+    --palette-zinc-900: #1a1d24;
+    --palette-zinc-850: #1e222b;
+    --palette-zinc-800: #222631;
+    --palette-zinc-750: #272d3b;
+    --palette-zinc-700: #2e3442;
+    --palette-zinc-600: #3f4759;
+    --palette-gray-400: #9ca3af;
+    --palette-gray-500: #6b7280;
+    --palette-gray-300: #d1d5db;
+    --palette-gray-100: #f3f4f6;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --text-2xs: 0.72rem;
+    --text-xs: 0.75rem;
+    --text-sm: 0.85rem;
+    --text-base: 0.95rem;
+    --text-md: 1rem;
+    --text-lg: 1.15rem;
+    --text-xl: 1.35rem;
+    --text-2xl: 1.55rem;
+    --text-3xl: 1.85rem;
+
+    --font-regular: 400;
+    --font-medium: 500;
+    --font-semibold: 600;
+    --font-bold: 700;
+    --font-extrabold: 800;
+
+    --leading-none: 1;
+    --leading-tight: 1.25;
+    --leading-snug: 1.35;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.7;
+
+    --space-0: 0;
+    --space-0-5: 0.125rem;
+    --space-1: 0.25rem;
+    --space-1-5: 0.375rem;
+    --space-2: 0.5rem;
+    --space-2-5: 0.625rem;
+    --space-3: 0.75rem;
+    --space-3-5: 0.875rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --radius-xl: 12px;
+    --radius-2xl: 14px;
+    --radius-full: 9999px;
+
+    --control-height-sm: 2rem;
+    --control-height-md: 2.375rem;
+    --control-height-lg: 2.75rem;
+
+    --duration-fast: 150ms;
+    --duration-normal: 200ms;
+    --duration-slow: 250ms;
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+    --z-base: 0;
+    --z-raised: 1;
+    --z-sticky: 10;
+    --z-overlay: 20;
+
+    color-scheme: light;
+
+    --color-bg: var(--palette-slate-200);
+    --color-surface: var(--palette-slate-100);
+    --color-surface-subtle: var(--palette-slate-250);
+    --color-surface-card: var(--palette-slate-50);
+    --color-surface-elevated: var(--palette-white);
+
+    --color-border: var(--palette-slate-300);
+    --color-border-strong: var(--palette-slate-400);
+    --color-border-subtle: rgba(15, 23, 42, 0.08);
+
+    --color-text: var(--palette-slate-800);
+    --color-text-secondary: var(--palette-slate-600);
+    --color-text-muted: var(--palette-slate-500);
+    --color-text-inverse: var(--palette-white);
+
+    --color-primary: var(--palette-emerald-500);
+    --color-primary-hover: var(--palette-emerald-600);
+    --color-primary-soft: rgba(16, 185, 129, 0.14);
+    --color-primary-border: rgba(16, 185, 129, 0.45);
+
+    --color-secondary: var(--palette-indigo-500);
+    --color-secondary-hover: var(--palette-indigo-600);
+    --color-secondary-soft: rgba(99, 102, 241, 0.14);
+    --color-secondary-border: rgba(99, 102, 241, 0.4);
+
+    --color-success: var(--palette-green-600);
+    --color-success-soft: rgba(34, 197, 94, 0.14);
+    --color-success-border: rgba(34, 197, 94, 0.35);
+
+    --color-warning: var(--palette-amber-600);
+    --color-warning-soft: rgba(245, 158, 11, 0.14);
+    --color-warning-border: rgba(245, 158, 11, 0.42);
+
+    --color-danger: var(--palette-red-500);
+    --color-danger-hover: var(--palette-red-600);
+    --color-danger-soft: rgba(239, 68, 68, 0.12);
+    --color-danger-border: rgba(239, 68, 68, 0.4);
+
+    --color-info: var(--palette-blue-600);
+    --color-info-soft: rgba(59, 130, 246, 0.12);
+    --color-info-border: rgba(59, 130, 246, 0.35);
+
+    --color-favorite: var(--palette-rose-500);
+    --color-favorite-soft: rgba(244, 63, 94, 0.14);
+    --color-favorite-border: rgba(244, 63, 94, 0.42);
+
+    --color-skeleton-base: #dde2ea;
+    --color-skeleton-highlight: var(--palette-slate-150);
+
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.1);
+    --shadow-lg: 0 10px 24px rgba(15, 23, 42, 0.14);
+    --focus-ring: 0 0 0 3px var(--color-primary-soft);
+    --focus-ring-danger: 0 0 0 3px var(--color-danger-soft);
+
+    accent-color: var(--color-primary);
+
+    --font-family: var(--font-sans);
+    --bg-primary: var(--color-bg);
+    --bg-surface: var(--color-surface);
+    --bg-secondary: var(--color-surface-subtle);
+    --bg-elevated: var(--color-surface-elevated);
+    --border-color: var(--color-border);
+    --border-focus: var(--color-primary);
+    --text-primary: var(--color-text);
+    --text-secondary: var(--color-text-secondary);
+    --text-muted: var(--color-text-muted);
+    --accent-color: var(--color-primary);
+    --accent-hover: var(--color-primary-hover);
+    --accent-light: var(--color-primary-soft);
+    --accent-border: var(--color-primary-border);
+    --card-bg: var(--color-surface-card);
+    --kpi-bg: var(--color-surface);
+    --kpi-border: var(--color-border);
+    --badge-bg: var(--color-surface-subtle);
+    --badge-text: var(--color-text-secondary);
+    --skeleton-base: var(--color-skeleton-base);
+    --skeleton-highlight: var(--color-skeleton-highlight);
+    --chart-secondary: var(--color-secondary);
+    --chart-secondary-light: var(--color-secondary-soft);
+    --favorite-color: var(--color-favorite);
+    --favorite-light: var(--color-favorite-soft);
+  }
+
+  [data-theme="dark"],
+  .dark-theme {
+    color-scheme: dark;
+
+    --color-bg: var(--palette-zinc-950);
+    --color-surface: var(--palette-zinc-900);
+    --color-surface-subtle: var(--palette-zinc-800);
+    --color-surface-card: var(--palette-zinc-850);
+    --color-surface-elevated: var(--palette-zinc-750);
+
+    --color-border: var(--palette-zinc-700);
+    --color-border-strong: var(--palette-zinc-600);
+    --color-border-subtle: rgba(255, 255, 255, 0.06);
+
+    --color-text: var(--palette-gray-100);
+    --color-text-secondary: var(--palette-gray-400);
+    --color-text-muted: var(--palette-gray-500);
+    --color-text-inverse: var(--palette-white);
+
+    --color-primary: var(--palette-emerald-500);
+    --color-primary-hover: var(--palette-emerald-600);
+    --color-primary-soft: rgba(16, 185, 129, 0.16);
+    --color-primary-border: rgba(16, 185, 129, 0.55);
+
+    --color-secondary: var(--palette-indigo-400);
+    --color-secondary-hover: var(--palette-indigo-500);
+    --color-secondary-soft: rgba(129, 140, 248, 0.2);
+    --color-secondary-border: rgba(129, 140, 248, 0.45);
+
+    --color-success: var(--palette-emerald-400);
+    --color-success-soft: rgba(34, 197, 94, 0.16);
+    --color-success-border: rgba(34, 197, 94, 0.4);
+
+    --color-warning: var(--palette-amber-400);
+    --color-warning-soft: rgba(245, 158, 11, 0.16);
+    --color-warning-border: rgba(245, 158, 11, 0.45);
+
+    --color-danger: var(--palette-red-400);
+    --color-danger-hover: var(--palette-red-500);
+    --color-danger-soft: rgba(239, 68, 68, 0.16);
+    --color-danger-border: rgba(239, 68, 68, 0.45);
+
+    --color-info: var(--palette-blue-400);
+    --color-info-soft: rgba(59, 130, 246, 0.14);
+    --color-info-border: rgba(59, 130, 246, 0.4);
+
+    --color-favorite: var(--palette-rose-400);
+    --color-favorite-soft: rgba(251, 113, 133, 0.18);
+    --color-favorite-border: rgba(251, 113, 133, 0.45);
+
+    --color-skeleton-base: var(--palette-zinc-800);
+    --color-skeleton-highlight: #2f3644;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.55);
+
+    --badge-bg: var(--palette-zinc-750);
+    --badge-text: var(--palette-gray-300);
+  }
+}

@@ -1,1 +1,63 @@
-/* Styles for ProfileChartTooltips are inherited from ProfileAnalyticsSection.css */
+.Profile-chart-tooltip {
+    gap: var(--space-1-5);
+    padding: var(--space-2-5) var(--space-3-5);
+    font-size: var(--text-sm);
+    min-width: 11rem;
+}
+
+.Profile-chart-tooltip-label {
+    font-weight: var(--font-bold);
+    color: var(--color-text);
+    padding-bottom: var(--space-1-5);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.Profile-chart-tooltip-count {
+    font-weight: var(--font-medium);
+    color: var(--color-text-muted);
+}
+
+.Profile-chart-tooltip-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.Profile-chart-tooltip-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.Profile-chart-tooltip-dot {
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+}
+
+.Profile-chart-tooltip-name {
+    color: var(--color-text-secondary);
+}
+
+.Profile-chart-tooltip-val {
+    margin-inline-start: auto;
+    font-weight: var(--font-bold);
+    color: var(--color-text);
+}
+
+.Profile-chart-tooltip-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-1);
+    padding-top: var(--space-1-5);
+    border-top: 1px dashed var(--color-border);
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
+}
+
+.Profile-chart-tooltip-total strong {
+    color: var(--color-primary);
+}

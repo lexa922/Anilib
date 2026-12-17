@@ -1,10 +1,14 @@
 import { useState, useMemo } from 'react';
 import { buildChartDataset } from '../../utils/chartTransformers.js';
+import { SectionCard, Button, Chip } from '../../design-system/index.js';
 import {
-    useDashboardStore,
-    selectChartType,
-    selectChartGroupBy,
-    selectHasActiveFilters
+    useChartsStore,
+    selectDashboardChartType,
+    selectDashboardChartDimension,
+    setDashboardChartType,
+    setDashboardChartDimension,
+    useCatalogStore,
+    selectHasActiveCatalogFilters
 } from '../../store/index.js';
 import ChartTypeSwitcher from './ChartTypeSwitcher.jsx';
 import AnimeChart from './AnimeChart.jsx';
@@ -39,19 +43,16 @@ export function AnalyticsChartSection({
     hasActiveFilters: hasActiveFiltersProp,
     onRefreshCache = null
 }) {
-    const chartType = useDashboardStore(selectChartType);
-    const chartGroupBy = useDashboardStore(selectChartGroupBy);
-    const storeHasActiveFilters = useDashboardStore(selectHasActiveFilters);
+    const chartType = useChartsStore(selectDashboardChartType);
+    const chartDimension = useChartsStore(selectDashboardChartDimension);
+    const storeHasActiveFilters = useCatalogStore(selectHasActiveCatalogFilters);
     const hasActiveFilters = hasActiveFiltersProp !== undefined ? hasActiveFiltersProp : storeHasActiveFilters;
-
-    const setChartType = useDashboardStore((state) => state.setChartType);
-    const setChartGroupBy = useDashboardStore((state) => state.setChartGroupBy);
 
     const [breakdownBy, setBreakdownBy] = useState('age');
 
     const dataset = useMemo(
-        () => buildChartDataset(animeList, chartGroupBy, { breakdownBy }),
-        [animeList, chartGroupBy, breakdownBy]
+        () => buildChartDataset(animeList, chartDimension, { breakdownBy }),
+        [animeList, chartDimension, breakdownBy]
     );
 
     const progressPercent = totalCount > 0
@@ -74,79 +75,72 @@ export function AnalyticsChartSection({
             : `Кеш БД Kitsu: ${processedCount.toLocaleString('uk-UA')} з ${totalCount.toLocaleString('uk-UA')} тайтлів`;
     }
 
-    const hintText = DIMENSION_HINTS[chartGroupBy] || '';
+    const hintText = DIMENSION_HINTS[chartDimension] || '';
+
+    const subtitleNode = (
+        <>
+            <span>{subtitleText}</span>
+            {!isStreaming && onRefreshCache && (
+                <Button
+                    variant="outline"
+                    size="sm"
+                    className="Analytics-cache-refresh-btn"
+                    onClick={onRefreshCache}
+                    title={rateLimited ? 'Продовжити дозавантаження кешу' : 'Оновити повний кеш БД Kitsu'}
+                >
+                    {rateLimited ? '↻ Продовжити' : '↻ Оновити кеш'}
+                </Button>
+            )}
+        </>
+    );
 
     return (
-        <section className="Analytics-chart-section" aria-label="Аналітика бази Kitsu">
-            <div className="Analytics-chart-header">
-                <div className="Analytics-chart-title-wrap">
-                    <h2 className="Analytics-chart-heading">Аналітика бази Kitsu</h2>
-                    <div className="Analytics-chart-sub-row">
-                        <span className="Analytics-chart-sub">{subtitleText}</span>
-                        {isStreaming && totalCount > 0 && (
-                            <div className="Analytics-cache-progress" aria-label="Прогрес кешування">
-                                <div
-                                    className="Analytics-cache-progress-bar"
-                                    style={{ width: `${progressPercent}%` }}
-                                />
-                            </div>
-                        )}
-                        {!isStreaming && onRefreshCache && (
-                            <button
-                                type="button"
-                                className="Analytics-cache-refresh-btn"
-                                onClick={onRefreshCache}
-                                title={rateLimited ? 'Продовжити дозавантаження кешу' : 'Оновити повний кеш БД Kitsu'}
-                            >
-                                {rateLimited ? '↻ Продовжити' : '↻ Оновити кеш'}
-                            </button>
-                        )}
-                    </div>
-                </div>
-
-                <div className="Analytics-chart-controls">
-                    <ChartTypeSwitcher
-                        value={chartType}
-                        onChange={setChartType}
-                        allowScatter={Boolean(dataset.scatterConfig)}
-                    />
-                </div>
-            </div>
-
+        <SectionCard
+            title="Аналітика бази Kitsu"
+            subtitle={subtitleNode}
+            progressPercent={isStreaming && totalCount > 0 ? progressPercent : null}
+            progressLabel="Прогрес кешування"
+            headerActions={
+                <ChartTypeSwitcher
+                    value={chartType}
+                    onChange={setDashboardChartType}
+                    allowScatter={Boolean(dataset.scatterConfig)}
+                />
+            }
+            className="Analytics-chart-section"
+        >
             <div className="Analytics-toolbar-row">
                 <div className="Analytics-dimension-tabs" role="group" aria-label="Аналітичні зрізи">
-                    {DIMENSION_TABS.map((tab) => {
-                        const isActive = chartGroupBy === tab.value;
-                        return (
-                            <button
-                                key={tab.value}
-                                type="button"
-                                className={`Analytics-dimension-tab ${isActive ? 'active' : ''}`}
-                                onClick={() => setChartGroupBy(tab.value)}
-                                aria-pressed={isActive}
-                            >
-                                {tab.label}
-                            </button>
-                        );
-                    })}
+                    {DIMENSION_TABS.map((tab) => (
+                        <Chip
+                            key={tab.value}
+                            size="sm"
+                            selected={chartDimension === tab.value}
+                            onClick={() => setDashboardChartDimension(tab.value)}
+                        >
+                            {tab.label}
+                        </Chip>
+                    ))}
                 </div>
 
-                {chartGroupBy === 'ageAndSubtype' && (
+                {chartDimension === 'ageAndSubtype' && (
                     <div className="Analytics-subtoggle" role="group" aria-label="Розбиття за цензом або форматом">
-                        <button
-                            type="button"
-                            className={`Analytics-subtoggle-btn ${breakdownBy === 'age' ? 'active' : ''}`}
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            active={breakdownBy === 'age'}
                             onClick={() => setBreakdownBy('age')}
                         >
                             Віковий ценз
-                        </button>
-                        <button
-                            type="button"
-                            className={`Analytics-subtoggle-btn ${breakdownBy === 'subtype' ? 'active' : ''}`}
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            active={breakdownBy === 'subtype'}
                             onClick={() => setBreakdownBy('subtype')}
                         >
                             Формати
-                        </button>
+                        </Button>
                     </div>
                 )}
             </div>
@@ -167,7 +161,7 @@ export function AnalyticsChartSection({
                 emptyMessage={dataset.emptyMessage}
                 loading={loading}
             />
-        </section>
+        </SectionCard>
     );
 }
 

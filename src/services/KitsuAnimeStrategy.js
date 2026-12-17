@@ -31,7 +31,7 @@ function waitWithSignal(ms, signal) {
 }
 
 export function createKitsuAnimeStrategy(baseUrl = 'https://kitsu.io/api/edge') {
-    async function fetchKitsuBatch({ filters, sortParam, offset, batchSize, signal }) {
+    async function getKitsuBatch({ filters, sortParam, offset, batchSize, signal }) {
         if (signal && signal.aborted) {
             const abortError = new Error('Request was aborted');
             abortError.name = 'AbortError';
@@ -97,7 +97,7 @@ export function createKitsuAnimeStrategy(baseUrl = 'https://kitsu.io/api/edge') 
 
         while (matched.length < targetCount && !reachedEnd && requestCount < MAX_REQUESTS) {
             requestCount++;
-            const batch = await fetchKitsuBatch({
+            const batch = await getKitsuBatch({
                 filters,
                 sortParam,
                 offset: currentApiOffset,
@@ -150,7 +150,7 @@ export function createKitsuAnimeStrategy(baseUrl = 'https://kitsu.io/api/edge') 
                 });
             }
 
-            const batch = await fetchKitsuBatch({
+            const batch = await getKitsuBatch({
                 filters: parsedFilters,
                 sortParam,
                 offset: 0,
@@ -176,7 +176,7 @@ export function createKitsuAnimeStrategy(baseUrl = 'https://kitsu.io/api/edge') 
                 return paginateAnime(matched, { page, limit });
             }
 
-            const batch = await fetchKitsuBatch({
+            const batch = await getKitsuBatch({
                 filters: parsedFilters,
                 sortParam,
                 offset,
@@ -196,7 +196,7 @@ export function createKitsuAnimeStrategy(baseUrl = 'https://kitsu.io/api/edge') 
             const concurrency = 3;
             const waveDelayMs = 150;
 
-            async function fetchStatsPage(offset) {
+            async function getStatsPage(offset) {
                 const params = new URLSearchParams({
                     'fields[anime]': 'canonicalTitle,averageRating,status,subtype,startDate,userCount,favoritesCount,episodeCount,episodeLength,ageRating,categories',
                     'fields[categories]': 'title',
@@ -265,7 +265,7 @@ export function createKitsuAnimeStrategy(baseUrl = 'https://kitsu.io/api/edge') 
                 return { offset, rateLimited: false, items, totalCount };
             }
 
-            const firstPage = await fetchStatsPage(startOffset);
+            const firstPage = await getStatsPage(startOffset);
             if (firstPage.rateLimited) {
                 return { completed: false, rateLimited: true, totalCount: 0, nextOffset: startOffset };
             }
@@ -298,7 +298,7 @@ export function createKitsuAnimeStrategy(baseUrl = 'https://kitsu.io/api/edge') 
                 }
 
                 const waveOffsets = offsets.slice(i, i + concurrency);
-                const waveResults = await Promise.all(waveOffsets.map(fetchStatsPage));
+                const waveResults = await Promise.all(waveOffsets.map(getStatsPage));
 
                 let hitRateLimit = false;
                 const waveItems = [];

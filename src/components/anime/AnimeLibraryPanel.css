@@ -1,1 +1,65 @@
+.Anime-detail-library-box {
+    gap: var(--space-3-5);
+}
 
+.Detail-library-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.Detail-library-title {
+    font-size: var(--text-base);
+    font-weight: var(--font-bold);
+    color: var(--color-text);
+}
+
+.Detail-library-episodes-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1-5);
+}
+
+.Detail-library-episodes-input {
+    width: 3.5rem;
+}
+
+.Detail-library-episodes-input .ds-input {
+    text-align: center;
+    font-weight: var(--font-bold);
+    padding-inline: var(--space-1);
+}
+
+.Detail-library-episodes-total {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.Detail-library-all-btn {
+    margin-inline-start: auto;
+    padding-inline: var(--space-2);
+}
+
+.Detail-library-actions {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+}
+
+.Detail-library-feedback {
+    width: 100%;
+    white-space: normal;
+    padding-block: var(--space-2);
+    padding-inline: var(--space-2-5);
+}
+
+.Anime-detail-upcoming-notice .ds-empty-state-title {
+    font-size: var(--text-base);
+}
+
+.Anime-detail-upcoming-notice .ds-empty-state-desc {
+    font-size: var(--text-xs);
+}
